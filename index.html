@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1330">
+<title>Final Fantasy IX Drawing Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0f27; --night:#0d1330; --night2:#141c44;
+  --win-top:#5b6fa3; --win-mid:#38497a; --win-bot:#222d57;
+  --rim:#dfe5f5; --rim-dark:#151b38;
+  --gold:#f4c86e; --gold-hi:#ffe3a3; --gold-deep:#b98325;
+  --text:#f5f7ff; --muted:#b9c2df; --faint:#8791b5;
+  --c-party:#f4c86e; --c-side:#cfb0ff; --c-enemy:#ff98a2; --c-summon:#94d8ff;
+  --paper:#fbf8f1; --radius:10px;
+  --dock-h:68px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Nunito,system-ui,sans-serif;font-weight:700;
+  background:
+    radial-gradient(1200px 600px at 15% -10%,rgba(120,150,255,.18),transparent 60%),
+    radial-gradient(900px 500px at 110% 10%,rgba(244,200,110,.10),transparent 60%),
+    linear-gradient(180deg,var(--night) 0%,var(--ink) 100%) fixed;
+  padding-bottom:calc(var(--dock-h) + 18px + var(--safe-b));
+}
+body::before{ /* faint stars */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 12%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 40% 30%,#ffe8b0,transparent),radial-gradient(1px 1px at 88% 44%,#fff,transparent),
+    radial-gradient(1px 1px at 22% 66%,#cfe0ff,transparent),radial-gradient(1.5px 1.5px at 60% 78%,#fff,transparent),
+    radial-gradient(1px 1px at 8% 90%,#fff,transparent),radial-gradient(1px 1px at 94% 86%,#ffe8b0,transparent);
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ic.fill{fill:currentColor;stroke:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* FF9 menu window */
+.win{
+  position:relative;
+  background:linear-gradient(180deg,var(--win-top) 0%,var(--win-mid) 46%,var(--win-bot) 100%);
+  border:2px solid var(--rim);border-radius:var(--radius);
+  box-shadow:inset 0 0 0 2px var(--rim-dark),inset 0 3px 0 2px rgba(255,255,255,.14),0 10px 24px -8px rgba(0,0,0,.7);
+  text-shadow:1px 1px 0 rgba(10,14,36,.85);
+}
+.fantasy{font-family:Cinzel,Georgia,serif;letter-spacing:.04em}
+
+/* Header */
+.top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,rgba(10,15,39,.97),rgba(10,15,39,.9));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgba(244,200,110,.35)}
+.top-inner{max-width:1200px;margin:0 auto;padding:10px 14px 8px;display:grid;gap:8px;grid-template-columns:1fr}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{width:34px;height:42px;flex:none;filter:drop-shadow(0 0 8px rgba(148,216,255,.55))}
+.brand small{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.brand h1{margin:0;font-family:Cinzel,serif;font-weight:800;font-size:19px;line-height:1.05;letter-spacing:.06em;white-space:nowrap}
+.brand h1 span{color:var(--gold)}
+.searchrow{display:flex;gap:8px}
+.search{position:relative;flex:1;min-width:0}
+.search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gold);width:18px;height:18px}
+.search input{width:100%;height:42px;padding:0 38px 0 36px;border-radius:10px;border:2px solid rgba(223,229,245,.35);background:rgba(20,28,68,.9);outline:none;font-weight:700;font-size:16px}
+.search input:focus{border-color:var(--gold)}
+.search input::placeholder{color:var(--faint)}
+.search .clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 14px;border-radius:10px;border:2px solid var(--rim);background:linear-gradient(180deg,var(--win-top),var(--win-bot));box-shadow:inset 0 0 0 1px var(--rim-dark);font-weight:800;font-size:14px;text-shadow:1px 1px 0 rgba(10,14,36,.8);white-space:nowrap}
+.btn:hover{filter:brightness(1.12)}
+.btn.gold{background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));color:#2a1c05;border-color:#fff3d2;text-shadow:none}
+.btn.icon{width:42px;padding:0}
+.btn .lbl{display:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(223,229,245,.25);background:rgba(20,28,68,.85);font-weight:800;font-size:13px;color:var(--muted)}
+.tab .ic{width:16px;height:16px}
+.tab .n{font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.1)}
+.tab[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#2a1c05;border-color:#fff3d2}
+.tab[aria-pressed="true"] .n{background:rgba(42,28,5,.15)}
+
+/* Main */
+main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:14px 14px 10px}
+.hint{display:flex;gap:10px;align-items:center;padding:10px 14px;font-size:13px;line-height:1.35;color:var(--text);margin-bottom:18px}
+.hint .ic{color:var(--gold);width:22px;height:22px}
+.hint b{color:var(--gold-hi)}
+.sec{margin-bottom:26px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px;padding-bottom:6px;border-bottom:1px solid rgba(244,200,110,.3)}
+.sec-head h2{margin:0;font-family:Cinzel,serif;font-size:22px;font-weight:800;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+.sec-head .count{font-family:Nunito,sans-serif;font-size:12px;padding:2px 9px;border-radius:999px;background:rgba(244,200,110,.18);color:var(--gold-hi);border:1px solid rgba(244,200,110,.4)}
+.sec-head p{margin:0;font-size:12px;color:var(--muted);text-align:right}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+/* Cards */
+.card{position:relative;display:flex;flex-direction:column;padding:0;text-align:left;overflow:visible;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.card:focus-visible{outline:none}
+.card:hover,.card:focus-visible{transform:translateY(-3px)}
+.card:hover .art,.card:focus-visible .art{box-shadow:inset 0 0 0 2px var(--gold)}
+.card::before{ /* FF9 glove cursor */
+  content:"";position:absolute;left:-14px;top:38%;width:34px;height:24px;z-index:3;opacity:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 34'%3E%3Cpath d='M3 13h17c2-4 6-6 11-6h13a4 4 0 0 1 0 8H33v2h6a3.2 3.2 0 0 1 0 6.4h-6v1h4.5a3.2 3.2 0 0 1 0 6.4H20C10 30.8 5 27 3 21z' fill='%23fff' stroke='%23151b38' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M33 15h-9M33 23.4h-8' stroke='%23151b38' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain;
+  transition:opacity .12s;
+}
+.card:hover::before,.card:focus-visible::before{opacity:1;animation:bob .7s ease-in-out infinite}
+@keyframes bob{50%{transform:translateX(-4px)}}
+.art{position:relative;margin:6px 6px 0;aspect-ratio:1/1;border-radius:7px;overflow:hidden;background:var(--paper);background-image:radial-gradient(#e3dccb 1px,transparent 1px);background-size:12px 12px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.art img{width:100%;height:100%;object-fit:contain;padding:6px;opacity:0;transition:opacity .3s,transform .3s}
+.art img.on{opacity:1}
+.card:hover .art img{transform:scale(1.04)}
+.shimmer{position:absolute;inset:10px;border-radius:8px;background:linear-gradient(110deg,#ece6d8 25%,#fff4d6 45%,#e3ecff 55%,#ece6d8 75%);background-size:200% 100%;animation:sh 1.5s ease-in-out infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.crest{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;color:#3a2f1a;text-shadow:none;text-align:center;padding:10px}
+.crest .letter{font-family:Cinzel,serif;font-weight:800;font-size:44px;line-height:1;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;border:3px double currentColor}
+.crest .msg{font-size:11px;color:#6b5c3b}
+.meta{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cat{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.cat.party{color:var(--c-party)}.cat.side{color:var(--c-side)}.cat.enemy{color:var(--c-enemy)}.cat.summon{color:var(--c-summon)}
+.name{font-family:Cinzel,serif;font-weight:700;font-size:14px;line-height:1.2}
+.role{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stars{position:absolute;top:10px;right:10px;font-size:11px;letter-spacing:1px;color:var(--gold-deep);text-shadow:none;background:rgba(251,248,241,.9);padding:1px 5px;border-radius:6px}
+.empty{text-align:center;padding:28px 18px;margin:10px 0 24px}
+.empty h2{font-family:Cinzel,serif;color:var(--gold-hi);margin:0 0 6px}
+.empty p{color:var(--muted);margin:0 0 14px;font-size:14px}
+footer{position:relative;z-index:1;text-align:center;font-size:11.5px;color:var(--faint);padding:10px 16px 18px;line-height:1.5}
+
+/* Music dock */
+.dock{position:fixed;z-index:40;left:8px;right:8px;bottom:calc(8px + var(--safe-b));max-width:760px;margin:0 auto;height:var(--dock-h);display:flex;align-items:center;gap:8px;padding:6px 8px}
+.vid{position:relative;flex:none;width:88px;height:50px;border-radius:6px;overflow:hidden;background:#000;border:1.5px solid rgba(223,229,245,.5);transition:all .25s ease}
+.vid iframe,.vid #ytPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid .veil{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#1c2552,#0a0f27);color:var(--gold);pointer-events:none}
+.vid .veil .ic{width:26px;height:26px}
+.dock.expanded .vid{position:absolute;left:8px;bottom:calc(var(--dock-h) + 6px);width:min(320px,calc(100vw - 32px));height:auto;aspect-ratio:16/9;box-shadow:0 12px 30px rgba(0,0,0,.7);border-width:2px;border-color:var(--rim)}
+.tapnote{position:absolute;left:8px;bottom:calc(var(--dock-h) + 6px);transform:translateY(calc(-1 * min(320px,calc(100vw - 32px)) * 9 / 16 - 8px));max-width:min(320px,calc(100vw - 32px));font-size:12px;padding:6px 10px;border-radius:8px;background:var(--gold);color:#2a1c05;text-shadow:none;font-weight:900}
+.now{flex:1;min-width:0;line-height:1.2}
+.now .k,.now .t,.now .s{display:block}
+.now .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.now .t{font-family:Cinzel,serif;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(223,229,245,.45);background:rgba(13,19,48,.55);display:grid;place-items:center;padding:0}
+.dbtn.play{width:46px;height:46px;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-deep));color:#2a1c05;border-color:#fff3d2}
+.dbtn.prev{display:none}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:10px;margin-left:6px;vertical-align:middle}
+.eq i{width:3px;height:100%;background:var(--gold);border-radius:2px;transform-origin:bottom;animation:eq .6s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.15s;background:var(--c-summon)}.eq i:nth-child(3){animation-delay:.3s;background:var(--c-side)}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+
+/* Sheets and overlays */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(5,8,22,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{position:fixed;z-index:55;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:78vh;display:flex;flex-direction:column;border-radius:16px 16px 0 0;padding-bottom:var(--safe-b)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 8px;border-bottom:1px solid rgba(223,229,245,.2)}
+.sheet-head h3{margin:0;font-family:Cinzel,serif;font-size:19px}
+.sheet-body{overflow-y:auto;padding:10px 14px 16px;overscroll-behavior:contain}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:13px}
+.row input[type=range]{flex:1;min-width:120px;accent-color:var(--gold)}
+.toggle{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(223,229,245,.35);background:rgba(13,19,48,.5);font-weight:800;font-size:12.5px}
+.toggle[aria-pressed="true"]{background:var(--gold);color:#2a1c05;border-color:#fff3d2;text-shadow:none}
+.list-h{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:14px 0 6px}
+.trk{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px;border-radius:8px;border:0;background:none;font-weight:700;font-size:14px}
+.trk:hover,.trk:focus-visible{background:rgba(255,255,255,.08);outline:none}
+.trk .who{margin-left:auto;font-size:11px;color:var(--muted);text-align:right}
+.trk[aria-current="true"]{background:rgba(244,200,110,.18);color:var(--gold-hi)}
+.trk .num{width:26px;flex:none;font-size:11px;color:var(--faint);text-align:right}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+.note a{color:var(--c-summon)}
+
+/* Viewer */
+.viewer{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--ink)}
+.v-top{display:flex;align-items:center;gap:10px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));border-bottom:1px solid rgba(244,200,110,.3);background:var(--night)}
+.v-title{flex:1;min-width:0}
+.v-title .cat{display:block}
+.v-title h2{margin:0;font-family:Cinzel,serif;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-count{font-size:12px;color:var(--muted)}
+.v-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage.paper{background:var(--paper);background-image:radial-gradient(#ddd5c2 1px,transparent 1px);background-size:14px 14px}
+.stage.dark{background:#0b132b;background-image:radial-gradient(#1e293b 1px,transparent 1px);background-size:14px 14px}
+.stage.blue{background:#0c4a6e;background-image:linear-gradient(to right,rgba(186,230,253,.16) 1px,transparent 1px),linear-gradient(to bottom,rgba(186,230,253,.16) 1px,transparent 1px);background-size:20px 20px}
+.pan{position:relative;display:inline-block;transition:transform .18s ease-out;will-change:transform}
+.pan.dragging{transition:none}
+.pan img{display:block;max-width:min(92vw,900px);max-height:calc(100vh - 330px);object-fit:contain;opacity:0;transition:opacity .25s}
+.pan img.on{opacity:1}
+.pan .crest{width:min(70vw,320px);height:min(70vw,320px)}
+.pan .shimmer{position:static;width:min(70vw,320px);height:min(70vw,320px)}
+.gridov{position:absolute;inset:0;pointer-events:none;border:2px solid rgba(220,38,38,.75)}
+.gridov.g3{background-image:linear-gradient(to right,rgba(220,38,38,.65) 2px,transparent 2px),linear-gradient(to bottom,rgba(220,38,38,.65) 2px,transparent 2px);background-size:33.333% 33.333%}
+.gridov.g4{border-color:rgba(37,99,235,.75);background-image:linear-gradient(to right,rgba(37,99,235,.6) 1.5px,transparent 1.5px),linear-gradient(to bottom,rgba(37,99,235,.6) 1.5px,transparent 1.5px);background-size:25% 25%}
+.nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid var(--rim);background:rgba(13,19,48,.85);color:var(--text);display:grid;place-items:center;padding:0}
+.nav.l{left:8px}.nav.r{right:8px}
+.tools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px;background:var(--night);border-top:1px solid rgba(223,229,245,.12)}
+.tool{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 11px;border-radius:9px;border:1.5px solid rgba(223,229,245,.3);background:rgba(56,73,122,.6);font-weight:800;font-size:12.5px}
+.tool.on{background:var(--gold);color:#2a1c05;border-color:#fff3d2}
+.tool.sq{width:36px;padding:0;justify-content:center}
+.zl{min-width:44px;text-align:center;font-size:12px;color:var(--gold-hi);align-self:center}
+.panel{max-height:38vh;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px calc(14px + var(--safe-b));background:linear-gradient(180deg,var(--win-mid),var(--win-bot));border-top:2px solid var(--rim);text-shadow:1px 1px 0 rgba(10,14,36,.8)}
+.panel .lab{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.panel .lab .ic{width:15px;height:15px}
+.panel p{margin:0 0 12px;line-height:1.45;font-size:14.5px}
+.tip{background:rgba(10,15,39,.45);border:1px solid rgba(244,200,110,.45);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.tip p{margin:0;font-size:15px}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sw span{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(10,15,39,.45);border:1px solid rgba(223,229,245,.25);font-size:12.5px}
+.sw i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}
+.themebox{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(10,15,39,.45);border:1px solid rgba(148,216,255,.4);margin-bottom:12px}
+.themebox .tt{flex:1;min-width:0}
+.themebox .tt b{display:block;font-family:Cinzel,serif;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.themebox .tt small{font-size:11px;color:var(--muted)}
+.diff{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:12px;color:var(--muted)}
+.diff b{color:var(--gold-hi)}
+details{font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--gold-hi);padding:4px 0}
+.field{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.field input[type=url],.field input[type=text],.form input,.form select{flex:1;min-width:0;height:40px;padding:0 10px;border-radius:8px;border:1.5px solid rgba(223,229,245,.35);background:rgba(10,15,39,.7);font-weight:700;font-size:16px;outline:none}
+.field input:focus,.form input:focus,.form select:focus{border-color:var(--gold)}
+.small-btn{height:40px;padding:0 12px;border-radius:8px;border:1.5px solid #fff3d2;background:var(--gold);color:#2a1c05;font-weight:900;font-size:13px;text-shadow:none;display:inline-flex;align-items:center;gap:6px}
+.small-btn.ghost{background:rgba(56,73,122,.6);color:var(--text);border-color:rgba(223,229,245,.35)}
+.small-btn.danger{background:#9f1d2c;color:#fff;border-color:#ffb3bd}
+.status{font-size:12px;color:var(--gold-hi);margin-top:6px;min-height:1em}
+
+/* Add dialog */
+.dialog{position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;padding:16px}
+.dialog h3{margin:0 0 12px;font-family:Cinzel,serif;color:var(--gold-hi);font-size:19px}
+.form{display:grid;gap:10px}
+.form label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
+.form .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+@media (min-width:560px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .btn .lbl{display:inline}.btn.icon{width:auto;padding:0 14px}
+  .dbtn.prev{display:grid}
+  .vid{width:104px;height:58px}
+}
+@media (min-width:760px){
+  .top-inner{grid-template-columns:auto 1fr;align-items:center;column-gap:18px}
+  .brand h1{font-size:24px}
+  .tabs{grid-column:1/-1}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:1040px){
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .v-body{flex-direction:row}
+  .v-main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .panel{max-height:none;width:360px;flex:none;border-top:0;border-left:2px solid var(--rim)}
+  .pan img{max-height:calc(100vh - 160px)}
+}
+.v-main{flex:1;min-height:0;display:flex;flex-direction:column}
+@media (max-width:430px){.tools{gap:4px;flex-wrap:nowrap}.tool .tl{display:none}.tool{padding:0 9px}#tBg,#tFlip{width:36px;padding:0;justify-content:center}.zl{min-width:40px}}
+.dock.needs{z-index:80}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-all" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14.5 4H20v5.5L9 20.5 3.5 15z"/><path d="M6 12l6 6M4 20l2-2"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
+  <symbol id="i-claw" viewBox="0 0 24 24"><path d="M5 20C5 12 8 6 13 4c-2 4-2 8 0 11M10 20c0-6 3-10 8-12-1 3-1 6 1 9M15 20c1-3 3-5 5-6"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path d="M12 2l7 8-7 12-7-12z"/><path d="M5 10h14M12 2v20"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM17 6v12"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6l-8 6 8 6zM7 6v12"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M19 15V5l3 1"/><circle cx="17.5" cy="16.5" r="2.5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol>
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18M9 7L4 17h5zM15 7l5 10h-5z"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M15 4l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 2-1 3-1a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M20 4L10 14"/><path d="M10 14c-3 0-5 2-5 4s-1 2-2 2c4 1 9 0 9-4z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <svg viewBox="0 0 40 50" aria-hidden="true">
+        <polygon points="20,1 37,18 20,49 3,18" fill="#5fc2f5" stroke="#fff" stroke-width="2"/>
+        <polygon points="20,1 37,18 20,25" fill="#c8ecff" opacity=".85"/>
+        <polygon points="20,1 3,18 20,25" fill="#1f8bc8" opacity=".85"/>
+        <polygon points="20,25 37,18 20,49" fill="#0e5f93"/>
+      </svg>
+      <div>
+        <small>Drawing Studio</small>
+        <h1>FINAL FANTASY <span>IX</span></h1>
+      </div>
+    </div>
+    <div class="searchrow">
+      <label class="search">
+        <span class="sr">Search characters and monsters</span>
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="q" type="search" autocomplete="off" placeholder="Search Vivi, Chocobo, Bahamut...">
+        <button class="clear" id="qClear" type="button" aria-label="Clear search" hidden><svg class="ic"><use href="#i-x"/></svg></button>
+      </label>
+      <button class="btn icon" id="addOpen" type="button" aria-label="Add your own picture"><svg class="ic"><use href="#i-plus"/></svg><span class="lbl">Add picture</span></button>
+    </div>
+    <nav class="tabs" aria-label="Filter">
+      <button class="tab" data-f="all" aria-pressed="true"><svg class="ic"><use href="#i-all"/></svg>All <span class="n" data-n="all">0</span></button>
+      <button class="tab" data-f="party" aria-pressed="false"><svg class="ic"><use href="#i-sword"/></svg>Heroes <span class="n" data-n="party">0</span></button>
+      <button class="tab" data-f="side" aria-pressed="false"><svg class="ic"><use href="#i-crown"/></svg>Friends &amp; Rivals <span class="n" data-n="side">0</span></button>
+      <button class="tab" data-f="enemy" aria-pressed="false"><svg class="ic"><use href="#i-claw"/></svg>Monsters <span class="n" data-n="enemy">0</span></button>
+      <button class="tab" data-f="summon" aria-pressed="false"><svg class="ic"><use href="#i-gem"/></svg>Eidolons <span class="n" data-n="summon">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="win hint">
+    <svg class="ic"><use href="#i-brush"/></svg>
+    <div><b>Tap a picture</b> to draw it big, with a drawing grid, colour guide and that character's real music from the game.</div>
+  </div>
+
+  <div class="win empty" id="empty" hidden>
+    <h2>Nobody here!</h2>
+    <p>Try another name, like Vivi, Chocobo, Kuja or Bahamut.</p>
+    <button class="btn gold" id="resetAll" type="button">Show everyone</button>
+  </div>
+
+  <section class="sec" id="secChars">
+    <div class="sec-head"><h2>Characters <span class="count" id="nChars">0</span></h2><p>Heroes, friends and villains</p></div>
+    <div class="grid" id="gridChars"></div>
+  </section>
+  <section class="sec" id="secFoes">
+    <div class="sec-head"><h2>Monsters &amp; Eidolons <span class="count" id="nFoes">0</span></h2><p>Bosses, beasts and summons</p></div>
+    <div class="grid" id="gridFoes"></div>
+  </section>
+</main>
+
+<footer>
+  Fan-made drawing practice page. Music streams from Square Enix's official YouTube uploads. Pictures come from the Final Fantasy Wiki.<br>
+  Final Fantasy IX &copy; Square Enix. &middot; v<span id="ver"></span>
+</footer>
+
+<!-- Music dock -->
+<div class="dock win" id="dock" role="region" aria-label="Music player">
+  <div class="vid" id="vid" title="Show or hide the video">
+    <div id="ytPlayer"></div>
+    <div class="veil" id="veil"><svg class="ic"><use href="#i-note"/></svg></div>
+  </div>
+  <div class="tapnote" id="tapNote" hidden>Tap the video once to start the music</div>
+  <button class="now" id="nowBtn" type="button" style="border:0;background:none;text-align:left;padding:0" aria-label="Open music list">
+    <span class="k" id="nowKind">Music</span>
+    <span class="t" id="nowTitle">Final Fantasy IX</span>
+    <span class="s" id="nowSub">Tap play for the real soundtrack</span>
+  </button>
+  <button class="dbtn prev" id="mPrev" type="button" aria-label="Previous theme"><svg class="ic fill"><use href="#i-prev"/></svg></button>
+  <button class="dbtn play" id="mPlay" type="button" aria-label="Play"><svg class="ic fill" id="mPlayIc"><use href="#i-play"/></svg></button>
+  <button class="dbtn" id="mNext" type="button" aria-label="Next theme"><svg class="ic fill"><use href="#i-next"/></svg></button>
+  <button class="dbtn" id="mList" type="button" aria-label="All music"><svg class="ic"><use href="#i-list"/></svg></button>
+</div>
+
+<div class="scrim" id="musicScrim" hidden></div>
+<div class="sheet win" id="musicSheet" role="dialog" aria-modal="true" aria-label="Music" hidden>
+  <div class="sheet-head"><h3>Music</h3><button class="dbtn" id="sheetClose" type="button" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="row">
+      <svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>
+      <input type="range" id="vol" min="0" max="100" value="60" aria-label="Volume">
+    </div>
+    <div class="row">
+      <button class="toggle" id="tLoop" type="button" aria-pressed="true">Repeat song</button>
+      <button class="toggle" id="tAuto" type="button" aria-pressed="true">Play theme when I open a picture</button>
+    </div>
+    <div class="note" id="musicNote"></div>
+    <div class="list-h">Character &amp; battle themes</div>
+    <div id="themeList"></div>
+    <div class="list-h" id="fullHead" hidden>Whole soundtrack</div>
+    <div id="fullList"></div>
+  </div>
+</div>
+
+<!-- Viewer -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vName" hidden>
+  <div class="v-top">
+    <button class="dbtn" id="vClose" type="button" aria-label="Back to all pictures"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="v-title"><span class="cat" id="vCat"></span><h2 id="vName"></h2></div>
+    <span class="v-count" id="vCount"></span>
+  </div>
+  <div class="v-body">
+    <div class="v-main">
+      <div class="stage paper" id="stage">
+        <button class="nav l" id="vPrev" type="button" aria-label="Previous"><svg class="ic"><use href="#i-back"/></svg></button>
+        <div class="pan" id="pan"><div id="vArt"></div><div class="gridov" id="gridOv" hidden></div></div>
+        <button class="nav r" id="vNext" type="button" aria-label="Next"><svg class="ic"><use href="#i-fwd"/></svg></button>
+      </div>
+      <div class="tools">
+        <button class="tool" id="tGrid" type="button"><svg class="ic"><use href="#i-grid"/></svg><span id="tGridL">Grid</span></button>
+        <button class="tool" id="tBg" type="button" aria-label="Change background"><svg class="ic"><use href="#i-paper"/></svg><span class="tl" id="tBgL">Paper</span></button>
+        <button class="tool" id="tFlip" type="button" aria-label="Flip picture"><svg class="ic"><use href="#i-flip"/></svg><span class="tl">Flip</span></button>
+        <button class="tool sq" id="tOut" type="button" aria-label="Zoom out"><svg class="ic"><use href="#i-minus"/></svg></button>
+        <span class="zl" id="zl">100%</span>
+        <button class="tool sq" id="tIn" type="button" aria-label="Zoom in"><svg class="ic"><use href="#i-plus"/></svg></button>
+        <button class="tool sq" id="tReset" type="button" aria-label="Reset view"><svg class="ic"><use href="#i-reset"/></svg></button>
+      </div>
+    </div>
+    <div class="panel" id="panel">
+      <div class="tip">
+        <div class="lab"><svg class="ic"><use href="#i-pencil"/></svg>How to draw it</div>
+        <p id="vTip"></p>
+      </div>
+      <div class="lab"><svg class="ic"><use href="#i-palette"/></svg>Colours to grab</div>
+      <div class="sw" id="vSw"></div>
+      <div class="diff"><span id="vRole"></span><b id="vDiff"></b></div>
+      <div class="themebox">
+        <button class="dbtn play" id="vPlay" type="button" aria-label="Play this theme"><svg class="ic fill" id="vPlayIc"><use href="#i-play"/></svg></button>
+        <div class="tt"><small id="vThemeKind">Theme</small><b id="vTheme"></b></div>
+      </div>
+      <details id="vCustom">
+        <summary>Use a different picture</summary>
+        <div class="field">
+          <input type="url" id="vUrl" placeholder="Paste a picture link (https://...)" inputmode="url">
+          <button class="small-btn" id="vUrlSave" type="button">Use link</button>
+        </div>
+        <div class="field">
+          <label class="small-btn ghost" style="cursor:pointer"><svg class="ic"><use href="#i-upload"/></svg>Upload a photo<input type="file" id="vFile" accept="image/*" hidden></label>
+          <button class="small-btn ghost" id="vRevert" type="button">Back to wiki picture</button>
+          <button class="small-btn danger" id="vDelete" type="button" hidden><svg class="ic"><use href="#i-trash"/></svg>Remove card</button>
+        </div>
+        <div class="status" id="vStatus"></div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- Add dialog -->
+<div class="scrim" id="addScrim" hidden></div>
+<div class="dialog win" id="addDlg" role="dialog" aria-modal="true" aria-labelledby="addH" hidden>
+  <h3 id="addH">Add your own picture</h3>
+  <form class="form" id="addForm">
+    <label>Name<input id="aName" required maxlength="60" placeholder="e.g. Prima Vista airship"></label>
+    <label>Group
+      <select id="aCat">
+        <option value="party">Heroes</option>
+        <option value="side">Friends &amp; Rivals</option>
+        <option value="enemy">Monsters</option>
+        <option value="summon">Eidolons</option>
+      </select>
+    </label>
+    <label>Picture link (optional)<input id="aUrl" type="url" placeholder="https://..."></label>
+    <label>Or upload a photo<input id="aFile" type="file" accept="image/*" style="height:auto;padding:8px"></label>
+    <label>Drawing tip (optional)<input id="aTip" maxlength="200" placeholder="Draw the big shapes first!"></label>
+    <div class="status" id="aStatus"></div>
+    <div class="acts">
+      <button class="small-btn ghost" type="button" id="addCancel">Cancel</button>
+      <button class="small-btn" type="submit">Add to gallery</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+"use strict";
+var VERSION = "2.3.0";
+
+/* ---------- helpers ---------- */
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function icon(name, fill) {
+  var ns = "http://www.w3.org/2000/svg";
+  var s = document.createElementNS(ns, "svg"); s.setAttribute("class", "ic" + (fill ? " fill" : ""));
+  var u = document.createElementNS(ns, "use"); u.setAttribute("href", "#i-" + name); s.appendChild(u); return s;
+}
+function setIcon(svg, name) { svg.firstElementChild.setAttribute("href", "#i-" + name); }
+var store = {
+  get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+
+/* ---------- music catalogue ---------- */
+// aliases are matched against official Square Enix YouTube titles; fallback = another theme key to use if none found
+// Video IDs checked against Square Enix's official uploads (SQUARE ENIX MUSIC channel), all embeddable.
+var TRACKS = {
+  home: { title: "A Place to Call Home", kind: "Main theme", who: "Final Fantasy IX", ids: ["VdxC7FqoNQw"] },
+  zidane: { title: "Zidane's Theme", kind: "Hero theme", who: "Zidane", ids: ["7h68pHE9oRQ"], fallback: "home" },
+  vivi: { title: "Vivi's Theme", kind: "Hero theme", who: "Vivi", ids: ["DQevG_6xpmo"], fallback: "home" },
+  garnet: { title: "Garnet's Theme", kind: "Hero theme", who: "Garnet", ids: ["grv0UPAgZoI", "Q2n1EQApfVc"], fallback: "home" },
+  steiner: { title: "Steiner's Theme", kind: "Hero theme", who: "Steiner", ids: ["jXEZodSQMOE"], fallback: "home" },
+  freya: { title: "Freya's Theme", kind: "Hero theme", who: "Freya", ids: ["m4HEsGvE1gk"], fallback: "home" },
+  quina: { title: "Quina's Theme", kind: "Hero theme", who: "Quina", ids: ["aEZmd2141cI", "OZznCNWFLuc"], fallback: "home" },
+  eiko: { title: "Eiko's Theme", kind: "Hero theme", who: "Eiko", ids: ["yoeUHQTtX_E"], fallback: "home" },
+  amarant: { title: "Amarant's Theme", kind: "Hero theme", who: "Amarant", ids: ["DXARwq3sH0k"], fallback: "home" },
+  kuja: { title: "Kuja's Theme", kind: "Villain theme", who: "Kuja", ids: ["ejqjfqelUGA"], fallback: "home" },
+  beatrix: { title: "Roses of May", kind: "Character theme", who: "Beatrix", ids: ["QOJUxX6tvjw"], fallback: "battle2" },
+  brahne: { title: "Devil's Ambition", kind: "Character theme", who: "Queen Brahne", ids: ["ve-_t6k0mMQ"], fallback: "home" },
+  zorn: { title: "Court Jesters", kind: "Character theme", who: "Zorn & Thorn", ids: ["9mZD60iH3WI"], fallback: "brahne" },
+  tantalus: { title: "Tantalus's Theme", kind: "Group theme", who: "Tantalus", ids: ["RSsr-Uz8LNM"], fallback: "home" },
+  canary: { title: "Prima Vista Orchestra", kind: "Stage play", who: "Tantalus play", ids: ["0HGGFejTWaY"], fallback: "tantalus" },
+  cid: { title: "Cid's Theme", kind: "Character theme", who: "Cid", ids: ["39gCzsSYQUw"], fallback: "home" },
+  hilda: { title: "Aboard the Hilda Garde", kind: "Airship theme", who: "Lady Hilda", ids: ["Dp9qemWod1k"], fallback: "cid" },
+  moogle: { title: "Moogles' Theme", kind: "Character theme", who: "Moogles", ids: ["Hp9ymj7D-Do"], fallback: "home" },
+  chocobo: { title: "Ukulele de Chocobo", kind: "Chocobo theme", who: "Chocobos", ids: ["glm7DS4V-x8", "8vSY0BpDR40"], fallback: "home" },
+  burmecia: { title: "Kingdom of Burmecia", kind: "Place theme", who: "Burmecians", ids: ["ZLiCd300sgE"], fallback: "freya" },
+  treno: { title: "Dark City Treno", kind: "Place theme", who: "Treno", ids: ["4Cq-h677Zt4"], fallback: "home" },
+  outlaws: { title: "Outlaws", kind: "Character theme", who: "Lani & Amarant", ids: ["yxpMjtHepOo"], fallback: "amarant" },
+  terra: { title: "Terra", kind: "Place theme", who: "Garland", ids: ["h5wQCuGAi-o"], fallback: "kuja" },
+  notalone: { title: "Not Alone", kind: "Big moment", who: "Mikoto & Zidane", ids: ["eqw0yS7W06U"], fallback: "zidane" },
+  madain: { title: "Madain Sari", kind: "Place theme", who: "Eiko's Eidolons", ids: ["2Beif8OaeIY"], fallback: "eiko" },
+  eidolon: { title: "Eidolon Wall", kind: "Place theme", who: "Dagger's Eidolons", ids: ["2jXCzP71Eo4"], fallback: "garnet" },
+  melodies: { title: "Melodies of Life", kind: "Song", who: "Everyone", ids: ["LSz-WtATsL8", "DW4C4RVmN9s"], fallback: "home" },
+  battle1: { title: "Battle 1", kind: "Battle music", who: "Monsters", ids: ["8B1opY1K8tk"] },
+  battle2: { title: "Battle 2", kind: "Boss battle", who: "Bosses", ids: ["DEMkS-9wa5w"], fallback: "battle1" },
+  waltz: { title: "The Black Waltz", kind: "Boss theme", who: "Black Waltzes", ids: ["cxC8kFIkL-c"], fallback: "battle2" },
+  protect: { title: "Something to Protect", kind: "Big battle", who: "Big Eidolons", ids: ["tWH4MBW_grs"], fallback: "battle2" },
+  final: { title: "The Final Battle", kind: "Final boss", who: "Necron", ids: ["3IXijnKO8Ow"], fallback: "battle2" }
+};
+var SOUNDTRACK = [
+  ["VdxC7FqoNQw", "A Place to Call Home"],
+  ["leFi1KPzRVw", "Memory Erased by a Storm"],
+  ["VqZf21Rxfc0", "The Meeting"],
+  ["mBl1gO4v6oE", "Sky of Alexandria"],
+  ["DQevG_6xpmo", "Vivi's Theme"],
+  ["UGZ7y89w0xo", "Swords of Fury"],
+  ["d1ti-JU4EnQ", "Vamo'alla flamenco"],
+  ["3Ofcdstotfw", "Find the Princess"],
+  ["9mZD60iH3WI", "Court Jesters"],
+  ["jXEZodSQMOE", "Steiner's Theme"],
+  ["0HGGFejTWaY", "Prima Vista Orchestra"],
+  ["cXnRfXyfeUM", "Eye to Eye"],
+  ["Tu_IVYUe5Vs", "The Fateful Hour"],
+  ["WclVPI_NxFk", "Thy Warmth"],
+  ["tCZrR7iF4ro", "Tragic Love"],
+  ["CJUr3TaY5Qw", "The Evil Within"],
+  ["VE6ivyYzBdk", "Danger in the Forest"],
+  ["8B1opY1K8tk", "Battle 1"],
+  ["5MtiYOL_u-c", "Fanfare"],
+  ["1jYhf2QXxXQ", "Distant Memory"],
+  ["DEMkS-9wa5w", "Battle 2"],
+  ["FlD7aTqqUdw", "Game Over"],
+  ["64AM4ilmkmI", "Run!"],
+  ["KTpznE0KDqQ", "Sweet Dreams"],
+  ["NcllQRpnLXQ", "Over the Hill"],
+  ["KyoqaXSd1oQ", "Ice Cavern"],
+  ["pnjo3UUa30E", "Village of Dali"],
+  ["NAGLY7rMJU4", "Beyond the Twilight"],
+  ["fcFznW5drEI", "Steiner's Delusion"],
+  ["gugG8w76NIE", "Fleeting Life"],
+  ["7h68pHE9oRQ", "Zidane's Theme"],
+  ["cxC8kFIkL-c", "The Black Waltz"],
+  ["39gCzsSYQUw", "Cid's Theme"],
+  ["CIJ7VFy1_34", "Out of the Frying Pan"],
+  ["knJn5JOdUGU", "Lindblum"],
+  ["Q2n1EQApfVc", "A Song From Her Memory"],
+  ["0B-qFx0CiWw", "Festival of the Hunt"],
+  ["OZznCNWFLuc", "Qu's Marsh"],
+  ["aEZmd2141cI", "Quina's Theme"],
+  ["8vSY0BpDR40", "Aloha de Chocobo"],
+  ["glm7DS4V-x8", "Ukulele de Chocobo"],
+  ["m4HEsGvE1gk", "Freya's Theme"],
+  ["gq8QRvDV154", "South Gate"],
+  ["FyQOW5RuYnE", "Faerie Battle"],
+  ["ZLiCd300sgE", "Kingdom of Burmecia"],
+  ["btffDWK97Og", "Unforgettable Silhouette"],
+  ["ejqjfqelUGA", "Kuja's Theme"],
+  ["RfrPbb6XpuE", "The Wavering Blade"],
+  ["4Cq-h677Zt4", "Dark City Treno"],
+  ["RSsr-Uz8LNM", "Tantalus's Theme"],
+  ["vJCTB36ML0E", "Wicked Melody"],
+  ["grv0UPAgZoI", "Garnet's Theme"],
+  ["HVcRkY8m4vY", "Gargan Roo"],
+  ["fzV-cEw6Xko", "Cleyra's Trunk"],
+  ["d9Mng2g6z9c", "Cleyra Settlement"],
+  ["OgXQfW_oHeA", "Eternal Harvest"],
+  ["gdHB6DUX9og", "Mourning the Sky"],
+  ["e4RdFVSve7k", "The Extraction"],
+  ["R2Hot5SJUok", "City Under Siege"],
+  ["QOJUxX6tvjw", "Roses of May"],
+  ["I09n9AdhFfs", "Fossil Roo"],
+  ["nf3r97wj_TU", "Conde Petie"],
+  ["arbdFt1x3A4", "Black Mage Village"],
+  ["I32BfXkq6TE", "Unrequited Love"],
+  ["g3_h1sWk3FU", "Before the Altar"],
+  ["yoeUHQTtX_E", "Eiko's Theme"],
+  ["2Beif8OaeIY", "Madain Sari, Village of the Lost Summoners"],
+  ["2jXCzP71Eo4", "Eidolon Wall"],
+  ["5iGDeFa97Zc", "Iifa, the Ancient Tree of Life"],
+  ["DXARwq3sH0k", "Amarant's Theme"],
+  ["ve-_t6k0mMQ", "Devil's Ambition"],
+  ["yxpMjtHepOo", "Outlaws"],
+  ["55AHq2X90oc", "Foolproof Love Letter Scheme"],
+  ["26KGry1eV2M", "Tetra Master"],
+  ["Hp9ymj7D-Do", "Moogles' Theme"],
+  ["tWH4MBW_grs", "Something to Protect"],
+  ["5_pCTIN5Bkc", "Light of Destiny"],
+  ["PivGdNgGU9Q", "Master of Time"],
+  ["TXqj7HKQR2E", "Oeilvert"],
+  ["fq_bWhFjoXI", "Chamber of a Thousand Faces"],
+  ["pHf8l9SV3AI", "Look Back, See the Frog!"],
+  ["VnQ7G90fxiA", "Esto Gaza"],
+  ["KezSYuvBBwg", "Mount Gulug"],
+  ["S6TFHL56rbw", "Broken Spell, Healed Hearts"],
+  ["Dp9qemWod1k", "Aboard the Hilda Garde"],
+  ["nmg6iavgcvA", "Daguerreo, the Hermit's Library"],
+  ["7pnW7SS3POM", "Ipsen's Castle"],
+  ["1-plX0kp3uY", "The Four Mirrors"],
+  ["Kr9IBPjFwVs", "Guardians"],
+  ["h5wQCuGAi-o", "Terra"],
+  ["XdyTAX8swFI", "Bran Bal, the Soulless Village"],
+  ["sVLVAw3NlVs", "Pandemonium"],
+  ["eqw0yS7W06U", "Not Alone"],
+  ["eobb-Li2RsY", "Unforgettable Sorrow"],
+  ["s3uHt6kCyqE", "Another Nightmare"],
+  ["keVdnXRuzNE", "Silver Dragon"],
+  ["sJWfn71tkLM", "Memoria"],
+  ["YERChDDR4bM", "Crystal World"],
+  ["d4AQ7kRcn_A", "The Darkness of Eternity"],
+  ["3IXijnKO8Ow", "The Final Battle"],
+  ["LSz-WtATsL8", "Melodies of Life"]
+];
+var TRACK_ORDER = Object.keys(TRACKS);
+
+/* ---------- roster (66) ---------- */
+// Picture paths checked on the Final Fantasy Wiki (static.wikia.nocookie.net/finalfantasy/images/...)
+var IMG = {"zornthorn":"1/18/Zornthorn.jpg/revision/latest/scale-to-width-down/640?cb=20120804151930","marcus":"c/c0/Marcus.jpg/revision/latest?cb=20111201221218","lani":"d/d8/Lani.jpg/revision/latest/scale-to-width-down/640?cb=20130323083137","garland":"2/24/9_garland.jpg/revision/latest?cb=20120804122420","gilgamesh":"8/8e/Gilgamesh9.PNG/revision/latest?cb=20180516093413","bomb":"2/27/Bomb-FFIX.PNG/revision/latest?cb=20110311042451","waltz1":"f/f3/Black_Waltz_1-FFIX.PNG/revision/latest?cb=20121126001017","waltz2":"c/c6/Black_Waltz_2-FFIX.PNG/revision/latest?cb=20121201172202","waltz3":"7/7f/Black_Waltz_3-FFIX.PNG/revision/latest?cb=20121126000421","cactuar":"8/8c/Cactuar-FFIX.PNG/revision/latest?cb=20121126001453","kingleo":"2/21/KingLeo-FFIX.PNG/revision/latest?cb=20121125005701","blank":"f/fa/BlankRender.png/revision/latest?cb=20200519212241","choco":"a/a6/Choco.jpg/revision/latest?cb=20111201180545","fatchocobo":"4/47/Fat_Chocobo_FFIX_Artwork.jpg/revision/latest/scale-to-width-down/640?cb=20130323075557","mikoto":"1/1f/Mikoto2.png/revision/latest?cb=20090424203643","quale":"5/57/QualeArt.png/revision/latest?cb=20130323080611","stiltzkin":"2/24/FF9Stiltzkin.png/revision/latest?cb=20140418235725","baku":"b/bd/Baku.png/revision/latest?cb=20120727155233","cinna":"e/e9/CinnaRender.png/revision/latest?cb=20120701161628","ruby":"9/99/Ruby-ffix.png/revision/latest?cb=20120701162827","zidane":"1/11/Zidane_Tribal_character.png/revision/latest?cb=20120811142151","beatrix":"5/5d/Beatrix-ffix.png/revision/latest?cb=20130118164034","kuja":"b/b7/Kuja_FFIX_Art_1.jpg/revision/latest?cb=20130321055722","brahne":"2/21/Brahne_FFIX_Art.jpg/revision/latest/scale-to-width-down/640?cb=20130323082307","cid":"7/7e/Cid_Fabool_FFIX_Art_1.jpg/revision/latest?cb=20130323082518","hilda":"8/81/Hilda_FFIX_Art_1.jpg/revision/latest?cb=20130323082912","puck":"8/8f/Puck_FFIX_Art.jpg/revision/latest?cb=20130323085739","tot":"8/8e/Tot_FFIX_Art.jpg/revision/latest?cb=20130323090138","malboro":"7/77/Malboro-ffix.png/revision/latest?cb=20130627225900","tonberry":"6/6e/Tonberry-ffix.png/revision/latest?cb=20130628014318","artemicion":"e/e4/Artemicion_TCG.png/revision/latest?cb=20180711194043","mog":"2/28/Mog_IX_TCG.png/revision/latest?cb=20141218204115","vivi":"b/b5/Vivi_Ornitier_from_Final_Fantasy_IX_render.png/revision/latest?cb=20200516160037","quina":"d/df/Quina_Quen_from_Final_Fantasy_IX_render.png/revision/latest/scale-to-width-down/640?cb=20200521042616","steiner":"3/3f/Adelbert_Steiner_from_Final_Fantasy_IX_render.png/revision/latest/scale-to-width-down/640?cb=20200523163741","eiko":"9/90/FFIX_CG_Render_Eiko.png/revision/latest?cb=20210720152603","amarant":"f/ff/FFIX_CG_Render_Amarant.png/revision/latest?cb=20210720152623","freya":"6/6f/FFIX_CG_Render_Freya.png/revision/latest/scale-to-width-down/640?cb=20230720140621","garnet":"8/88/FFIX_CG_Render_Garnet.png/revision/latest?cb=20210720152624","fratley":"e/e3/FFIX_Fratley_Artwork_Render.png/revision/latest?cb=20240828005617","goblin":"5/5f/GoblinFFIX.png/revision/latest?cb=20121125005029","alexander":"6/63/Wall_IX_38.jpg/revision/latest/scale-to-width-down/640?cb=20100321095935","tantarian":"5/5c/Tantarian.gif/revision/latest?cb=20110311102723","behemoth":"0/05/Behemoth-FFIX.PNG/revision/latest?cb=20130625041102","fang":"2/2a/Fang-FFIX.PNG/revision/latest?cb=20121125195621","granddragon":"1/1c/Grand_Dragon-FFIX.PNG/revision/latest?cb=20130626163901","gimmecat":"f/f6/GimmeCat-FFIX.jpg/revision/latest?cb=20110311062033","madeen":"6/60/FFIX_Madeen.png/revision/latest?cb=20120521180330","ozma":"4/40/Ozma.PNG/revision/latest?cb=20121202134518","ark":"5/56/Ark-FFIX.png/revision/latest?cb=20130627214928","necron":"7/7e/Necron.png/revision/latest/scale-to-width-down/640?cb=20210722172915","shiva":"b/bc/FFIX_Shiva.png/revision/latest?cb=20120521172415","ifrit":"3/37/FFIX_Ifrit.png/revision/latest?cb=20120521172825","ramuh":"8/8b/FFIX_Ramuh.png/revision/latest?cb=20120521173331","atomos":"c/ca/FFIX_Atomos.png/revision/latest?cb=20120521173639","odin":"e/e1/FFIX_Odin.png/revision/latest?cb=20120521173946","leviathan":"d/df/FFIX_Leviathan.png/revision/latest?cb=20120521174335","bahamut":"8/88/FFIX_Bahamut.png/revision/latest?cb=20120521174931","fenrir":"9/96/FFIX_Fenrir.png/revision/latest?cb=20120521175525","phoenix":"4/40/FFIX_Phoenix.png/revision/latest?cb=20120521175743","carbuncle":"a/a7/FFIX_Carbuncle.png/revision/latest?cb=20120521180049","yan":"2/23/Yan-ffix.png/revision/latest?cb=20120820192442","flan":"6/6a/Flan-ffix.png/revision/latest?cb=20121124010404","mu":"4/49/Mu-ffix.png/revision/latest?cb=20121126231344","gizamaluke":"6/64/Gizamaluke_FFIX_Art.jpg/revision/latest/scale-to-width-down/640?cb=20130516074045","ragtime":"e/ee/RagtimeMouse-ffix.png/revision/latest?cb=20130626201437"};
+var IMG_BASE = "https://static.wikia.nocookie.net/finalfantasy/images/";
+function R(id, name, wiki, cat, role, music, diff, colors, tip) { return { id: id, name: name, wiki: wiki, cat: cat, role: role, music: music, diff: diff, colors: colors, tip: tip, img: IMG[id] ? IMG_BASE + IMG[id] : null }; }
+var ROSTER = [
+  R("zidane","Zidane Tribal","Zidane Tribal","party","Tantalus thief and hero","zidane",2,["#fde047","#0284c7","#f8fafc","#92400e"],"Start with his spiky blond hair, then his blue vest with the white collar. Finish with his long monkey tail curling behind him!"),
+  R("vivi","Vivi Ornitier","Vivi Ornitier","party","Young black mage","vivi",1,["#d6a35c","#2563eb","#facc15","#1e293b"],"Draw a giant crooked pointy hat first. Colour his face dark and add two glowing yellow eyes, then his stripy trousers."),
+  R("garnet","Garnet (Dagger)","Garnet Til Alexandros XVII","party","Princess of Alexandria","garnet",2,["#1e1b4b","#f97316","#f8fafc","#fbbf24"],"Draw her long dark hair, her bright orange jumpsuit with white trim, and her royal pendant."),
+  R("steiner","Adelbert Steiner","Adelbert Steiner","party","Captain of the Knights of Pluto","steiner",3,["#94a3b8","#dc2626","#1e293b","#fbbf24"],"Use big boxy shapes for his clanky armour and shoulder guards. Add the red plume on his helmet and a long sword."),
+  R("freya","Freya Crescent","Freya Crescent","party","Burmecian dragon knight","freya",3,["#dc2626","#f8fafc","#fbbf24","#94a3b8"],"Draw her tall red hat with gold trim, her long ears and rat tail, her flowing red coat and her spear."),
+  R("quina","Quina Quen","Quina Quen","party","Qu gourmand chef","quina",1,["#f8fafc","#f472b6","#ef4444","#94a3b8"],"Make a big round marshmallow body, a pink tongue sticking out, and a giant silver fork!"),
+  R("eiko","Eiko Carol","Eiko Carol","party","Young summoner of Madain Sari","eiko",2,["#7dd3fc","#f97316","#f8fafc","#fbbf24"],"Draw the little horn on her forehead, her pigtails with a bow, and her puffy outfit."),
+  R("amarant","Amarant Coral","Amarant Coral","party","The Flaming Amarant","amarant",2,["#ef4444","#1e3a8a","#fb923c","#94a3b8"],"Draw a huge wild mane of spiky red hair hiding his face, then his long arms and claw weapons."),
+
+  R("kuja","Kuja","Kuja","side","Silver-haired villain","kuja",3,["#e2e8f0","#a855f7","#fbbf24","#f8fafc"],"Draw his long silver hair with a feather, his fancy purple and gold outfit, and a dramatic pose."),
+  R("beatrix","General Beatrix","Beatrix","side","General of Alexandria","beatrix",3,["#f8fafc","#1e293b","#b91c1c","#fbbf24"],"Draw her eyepatch, wavy hair and long coat, then her sword Save the Queen held high."),
+  R("brahne","Queen Brahne","Brahne Raza Alexandros XVI","side","Queen of Alexandria","brahne",2,["#93c5fd","#ef4444","#fbbf24","#7e22ce"],"Start with a big round body shape, add a tiny crown on top, a frilly collar and a royal sceptre."),
+  R("cid","Regent Cid","Cid Fabool IX","side","Airship inventor of Lindblum","cid",2,["#f8fafc","#16a34a","#fbbf24","#92400e"],"Draw his giant curly moustache and goggles, or try his funny bug form with tiny legs!"),
+  R("blank","Blank","Blank","side","Tantalus rogue and best friend","tantalus",2,["#b91c1c","#fde047","#92400e","#1e293b"],"Draw his spiky red hair, a bandana, his patchwork leather outfit and a cheeky grin."),
+  R("marcus","Marcus","Marcus","side","Tantalus swordsman","tantalus",2,["#16a34a","#fb923c","#f8fafc","#1e293b"],"Draw a bandana, a strong build and a heavy sword over his shoulder."),
+  R("cinna","Cinna","Cinna","side","Tantalus hammer fighter","tantalus",1,["#ef4444","#f8fafc","#92400e","#fbbf24"],"Draw his round face, his cap and a big wooden hammer."),
+  R("baku","Baku","Baku","side","Boss of the Tantalus troupe","tantalus",2,["#dc2626","#fbbf24","#94a3b8","#1e293b"],"Draw huge broad shoulders, a big bushy moustache and grumpy eyebrows."),
+  R("zornthorn","Zorn & Thorn","Zorn and Thorn","side","The queen's jesters","zorn",2,["#ef4444","#3b82f6","#facc15","#f8fafc"],"Draw the twins side by side, one red and one blue, with two-pointed jester hats."),
+  R("garland","Garland","Garland","side","Guardian of Terra","terra",2,["#1e3a8a","#f8fafc","#38bdf8","#94a3b8"],"Draw a tall, tall figure with a long white beard and flowing robes."),
+  R("mikoto","Mikoto","Mikoto","side","Genome from Terra","notalone",2,["#fde047","#f8fafc","#0284c7","#fbbf24"],"Like Zidane, she has blond hair and a tail. Give her a simple dress."),
+  R("lani","Lani","Lani","side","Bounty hunter","outlaws",3,["#ef4444","#1e293b","#94a3b8","#fbbf24"],"Draw her fiery hair and an axe nearly as tall as she is!"),
+  R("fratley","Sir Fratley","Fratley","side","Burmecian dragon knight","burmecia",3,["#2563eb","#f8fafc","#fbbf24","#94a3b8"],"Like Freya, draw a pointed knight hat, long ears, a cape and a spear."),
+  R("puck","Prince Puck","Puck","side","Mischievous prince of Burmecia","burmecia",1,["#16a34a","#f8fafc","#fbbf24","#78350f"],"Draw a small rat prince with big ears and a cheeky smile."),
+  R("stiltzkin","Stiltzkin","Stiltzkin","side","Travelling moogle merchant","moogle",1,["#f8fafc","#f43f5e","#d97706","#7e22ce"],"Draw a fluffy white moogle with a red pom-pom, tiny bat wings and a big backpack!"),
+  R("mog","Mog","Mog (Final Fantasy IX)","side","Eiko's moogle friend","moogle",1,["#f8fafc","#ec4899","#a855f7","#fbbf24"],"Draw a round moogle with a bow and a red pom-pom bobbing on top."),
+  R("artemicion","Artemicion","Artemicion","side","Mognet moogle","moogle",1,["#a855f7","#f8fafc","#facc15","#f43f5e"],"Draw a moogle carrying a bag full of Mognet letters!"),
+  R("ruby","Ruby","Ruby (Final Fantasy IX)","side","Tantalus actress","tantalus",2,["#ec4899","#fde047","#f8fafc","#a855f7"],"Draw her curly hair, a frilly stage dress and a cheerful pose."),
+  R("tot","Doctor Tot","Tot","side","Scholar of Treno","treno",2,["#a855f7","#f8fafc","#fbbf24","#475569"],"Draw round glasses, a tall hat, long robes and a stack of old books."),
+  R("hilda","Lady Hilda","Hilda","side","Regent Cid's wife","hilda",2,["#f472b6","#fde047","#f8fafc","#0284c7"],"Draw her royal gown, curly hair and sparkly jewellery."),
+  R("kingleo","King Leo","King Leo","side","Villain of the Tantalus play","canary",2,["#dc2626","#fbbf24","#f8fafc","#1e293b"],"Draw a stage king with a flowing red cape, a gold crown and a big pretend sword!"),
+  R("gilgamesh","Gilgamesh","Gilgamesh","side","Four-armed treasure hunter","battle2",3,["#dc2626","#fbbf24","#1e293b","#94a3b8"],"Draw four strong arms, each holding a sword, and bold samurai armour!"),
+  R("quale","Master Quale","Quale","side","Quina's wise teacher","quina",1,["#f8fafc","#f472b6","#facc15","#16a34a"],"Draw a plump round Qu with a long tongue and a wise little face."),
+  R("choco","Choco","Choco","side","Treasure-digging chocobo","chocobo",1,["#facc15","#f97316","#f8fafc","#0284c7"],"Start with a big yellow teardrop body, add a feathery head tuft, an orange beak and strong bird feet!"),
+  R("fatchocobo","Fat Chocobo","Fat Chocobo","side","Chubby chocobo friend","chocobo",1,["#fde047","#f97316","#fbbf24","#f8fafc"],"Draw a super round yellow ball with tiny wings, a small beak and happy squinty eyes!"),
+
+  R("waltz1","Black Waltz No. 1","Black Waltz No. 1","enemy","First black mage hunter","waltz",2,["#1e3a8a","#facc15","#f8fafc","#78350f"],"Like Vivi, draw a pointy hat and glowing yellow eyes, then add little wings on his back."),
+  R("waltz2","Black Waltz No. 2","Black Waltz No. 2","enemy","Boss on the cargo ship","waltz",3,["#dc2626","#facc15","#1e293b","#94a3b8"],"Draw a tall black mage with a wide hat, a long cloak and glowing eyes."),
+  R("waltz3","Black Waltz No. 3","Black Waltz No. 3","enemy","Winged train boss","waltz",3,["#0f172a","#facc15","#ef4444","#6366f1"],"Draw huge ragged wings spreading wide, sharp hands and bright yellow eyes!"),
+  R("cactuar","Cactuar","Cactuar (Final Fantasy IX)","enemy","Speedy desert cactus","battle1",1,["#22c55e","#15803d","#0f172a","#facc15"],"Easy and fun! A green bean-shaped body, three dots for the face, and arms and legs bent like it's running."),
+  R("tonberry","Tonberry","Tonberry (Final Fantasy IX)","enemy","Lantern and knife monster","battle1",1,["#16a34a","#92400e","#facc15","#94a3b8"],"Draw a round green head with yellow eyes, a brown robe, a lantern in one hand and a tiny knife in the other!"),
+  R("bomb","Bomb","Bomb (Final Fantasy IX)","enemy","Floating fireball","battle1",1,["#ef4444","#f97316","#facc15","#f8fafc"],"Draw a big angry circle with flames on top, a wide toothy grin and tiny arms!"),
+  R("malboro","Malboro","Malboro (Final Fantasy IX)","enemy","Tentacle plant monster","battle1",3,["#15803d","#dc2626","#facc15","#a855f7"],"Draw a giant green blob with lots of wiggly tentacles and a huge mouth full of teeth!"),
+  R("flan","Flan","Flan (Final Fantasy IX)","enemy","Wobbly jelly","battle1",1,["#38bdf8","#0284c7","#facc15","#f8fafc"],"Draw a wobbly pudding shape with two eyes peeking out of the goo!"),
+  R("mu","Mu","Mu (Final Fantasy IX)","enemy","Forest squirrel creature","battle1",1,["#d97706","#fde68a","#0f172a","#f43f5e"],"Draw a plump squirrel with giant round ears and a big fluffy tail!"),
+  R("goblin","Goblin","Goblin (Final Fantasy IX)","enemy","Hooded imp","battle1",2,["#ea580c","#16a34a","#fde047","#78350f"],"Draw a hunched little goblin in a hood, with pointy ears and a club."),
+  R("fang","Fang","Fang (Final Fantasy IX)","enemy","Mist Continent wolf","battle1",2,["#78350f","#facc15","#f8fafc","#dc2626"],"Draw a leaping wolf with spiky fur down its back and sharp teeth!"),
+  R("gimmecat","Gimme Cat","Gimme Cat","enemy","Diamond-hungry cat","battle1",1,["#f8fafc","#f472b6","#38bdf8","#facc15"],"Draw a cat standing on its back legs, with big ears and sparkly eyes!"),
+  R("ragtime","Ragtime Mouse","Ragtime Mouse","enemy","Forest quiz master","battle1",2,["#60a5fa","#facc15","#f8fafc","#ef4444"],"Draw a friendly mouse in a top hat holding a cane. It asks true-or-false questions!"),
+  R("yan","Yan","Yan (Final Fantasy IX)","enemy","Super-strong fluffy sheep","battle1",1,["#f8fafc","#f472b6","#facc15","#38bdf8"],"Looks cute! Draw a cloud of white wool with a small face and tiny horns."),
+  R("gizamaluke","Gizamaluke","Gizamaluke","enemy","Giant water serpent boss","battle2",3,["#0284c7","#2dd4bf","#facc15","#f8fafc"],"Draw a long coiled serpent with fins and whiskers, splashing out of the water!"),
+  R("tantarian","Tantarian","Tantarian","enemy","Haunted book boss","battle2",2,["#7e22ce","#fbbf24","#dc2626","#f8fafc"],"Draw a giant open book with a spooky monster coming out of the pages!"),
+  R("behemoth","Behemoth","Behemoth (Final Fantasy IX)","enemy","Horned purple beast","battle1",3,["#7e22ce","#f8fafc","#facc15","#dc2626"],"Draw two huge curved horns, a spiky mane and a big muscly lion body!"),
+  R("granddragon","Grand Dragon","Grand Dragon (Final Fantasy IX)","enemy","Lightning dragon","battle1",3,["#2563eb","#facc15","#f8fafc","#0284c7"],"Draw a long dragon body with big bat wings and lightning along its back!"),
+  R("ozma","Ozma","Ozma (Final Fantasy IX)","enemy","Secret floating sphere boss","battle2",1,["#38bdf8","#f43f5e","#facc15","#a855f7"],"Draw a big floating ball and fill it with swirly colourful bands!"),
+  R("necron","Necron","Necron","enemy","The final boss","final",3,["#bae6fd","#6366f1","#f8fafc","#fbbf24"],"Draw a floating figure with big pale wings and glowing rings around it!"),
+
+  R("bahamut","Bahamut","Bahamut (Final Fantasy IX)","summon","King of dragons","protect",3,["#1e293b","#38bdf8","#facc15","#dc2626"],"Draw huge armoured dragon wings, horns sweeping back and a mighty tail!"),
+  R("ifrit","Ifrit","Ifrit (Final Fantasy IX)","summon","Spirit of fire","eidolon",3,["#dc2626","#f97316","#facc15","#78350f"],"Draw big curved horns, strong arms, wild hair and flames all around!"),
+  R("shiva","Shiva","Shiva (Final Fantasy IX)","summon","Queen of ice","eidolon",3,["#38bdf8","#bae6fd","#1d4ed8","#f8fafc"],"Draw flowing icy hair, snowflakes floating around her and a graceful spinning pose!"),
+  R("ramuh","Ramuh","Ramuh (Final Fantasy IX)","summon","Lord of lightning","eidolon",2,["#a855f7","#f8fafc","#facc15","#3b82f6"],"Draw a wise old wizard with a long white beard, a staff and lightning bolts!"),
+  R("odin","Odin","Odin (Final Fantasy IX)","summon","Dark rider on Sleipnir","eidolon",3,["#1e293b","#94a3b8","#dc2626","#fbbf24"],"Draw a horned helmet, a flowing cape, a huge sword and his horse Sleipnir!"),
+  R("leviathan","Leviathan","Leviathan (Final Fantasy IX)","summon","Sea serpent","eidolon",3,["#0284c7","#2dd4bf","#f8fafc","#facc15"],"Draw a giant S-shaped sea serpent rising out of big crashing waves!"),
+  R("atomos","Atomos","Atomos (Final Fantasy IX)","summon","Gravity mouth","eidolon",2,["#6b21a8","#facc15","#f8fafc","#1e1b4b"],"Draw a giant floating face with a huge open mouth swirling like a whirlpool!"),
+  R("ark","Ark","Ark (Final Fantasy IX)","summon","Flying fortress robot","protect",3,["#dc2626","#fbbf24","#1e293b","#38bdf8"],"Use big blocky machine shapes: a giant flying robot with wings and cannons!"),
+  R("alexander","Alexander","Alexander (Final Fantasy IX)","summon","Holy castle guardian","protect",3,["#f8fafc","#fbbf24","#38bdf8","#94a3b8"],"Draw a white castle with towers, then add huge glowing wings behind it!"),
+  R("carbuncle","Carbuncle","Carbuncle (Final Fantasy IX)","summon","Ruby gem guardian","madain",1,["#86efac","#ef4444","#facc15","#f8fafc"],"Super cute! A little green creature with big ears, a fluffy tail and a red gem on its forehead!"),
+  R("fenrir","Fenrir","Fenrir (Final Fantasy IX)","summon","Great wolf","madain",2,["#d97706","#fde68a","#78350f","#38bdf8"],"Draw a mighty wolf howling, with spiky fur and sharp claws!"),
+  R("phoenix","Phoenix","Phoenix (Final Fantasy IX)","summon","Bird of fire","madain",2,["#ef4444","#facc15","#f97316","#f8fafc"],"Draw huge wings made of flames and long streaming tail feathers!"),
+  R("madeen","Madeen","Madeen","summon","Eiko's guardian Eidolon","madain",3,["#f472b6","#facc15","#f8fafc","#a855f7"],"Draw a big winged beast with a flowing mane and a glowing horn!")
+];
+
+var CATS = {
+  party:  { label: "Hero", cls: "party" },
+  side:   { label: "Friend or Rival", cls: "side" },
+  enemy:  { label: "Monster", cls: "enemy" },
+  summon: { label: "Eidolon", cls: "summon" }
+};
+var DIFF = ["", "Easy", "Medium", "Tricky"];
+function stars(n) { n = Math.max(1, Math.min(3, n || 2)); return "★★★".slice(0, n) + "☆☆☆".slice(0, 3 - n); }
+
+var NAMED = [["Black","#111111"],["Dark grey","#475569"],["Grey","#94a3b8"],["White","#f8fafc"],["Red","#dc2626"],["Dark red","#991b1b"],["Orange","#f97316"],["Gold","#fbbf24"],["Yellow","#fde047"],["Brown","#8a4b14"],["Tan","#d6a35c"],["Cream","#fde68a"],["Green","#22c55e"],["Dark green","#15803d"],["Mint","#86efac"],["Teal","#2dd4bf"],["Sky blue","#38bdf8"],["Pale blue","#bae6fd"],["Blue","#2563eb"],["Navy","#1e3a8a"],["Purple","#7e22ce"],["Lilac","#a855f7"],["Pink","#f472b6"],["Rose","#f43f5e"],["Indigo","#6366f1"]];
+function rgb(h) { h = h.replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); var n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function colourName(hex) {
+  var c = rgb(hex), best = "Colour", bd = 1e9;
+  NAMED.forEach(function (p) { var d = rgb(p[1]), dist = Math.pow(c[0]-d[0],2) * 0.3 + Math.pow(c[1]-d[1],2) * 0.59 + Math.pow(c[2]-d[2],2) * 0.11; if (dist < bd) { bd = dist; best = p[0]; } });
+  return best;
+}
+
+/* ---------- music candidates (pure, testable) ---------- */
+function findCandidates(key, bad, seen) {
+  seen = seen || {}; bad = bad || {};
+  if (!key || seen[key] || !TRACKS[key]) return [];
+  seen[key] = true;
+  var tr = TRACKS[key], out = [];
+  function push(id) { if (id && !bad[id] && out.indexOf(id) === -1) out.push(id); }
+  tr.ids.forEach(push);
+  if (tr.fallback) findCandidates(tr.fallback, bad, seen).forEach(push);
+  return out;
+}
+
+/* ---------- music engine (YouTube IFrame API, official Square Enix uploads) ---------- */
+var Music = (function () {
+  var PREF_KEY = "ffix9_music_prefs_v1";
+  var player = null, ready = false, pending = null, watchdog = null, apiTimer = null;
+  var prefs = store.get(PREF_KEY, { volume: 60, loop: true, auto: true });
+  var bad = {}, titlesById = {};
+  SOUNDTRACK.forEach(function (s) { titlesById[s[0]] = s[1]; });
+  var S = { userStopped: false, quiet: false, key: "home", owner: "", playing: false, want: false, status: "idle", videoId: null, cands: [], ci: 0, needsTap: false, loop: prefs.loop !== false, auto: prefs.auto !== false, volume: typeof prefs.volume === "number" ? prefs.volume : 60 };
+  var subs = [];
+  function emit() { subs.forEach(function (f) { f(S); }); }
+
+  function loadApi() {
+    if (window.YT && window.YT.Player) { onApi(); return; }
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () { if (prev) try { prev(); } catch (e) {} onApi(); };
+    var s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = offline;
+    document.head.appendChild(s);
+    apiTimer = setTimeout(function () { if (!ready) offline(); }, 15000);
+  }
+  function offline() { if (ready) return; S.status = "offline"; emit(); }
+  var localFile = !/^https?:$/.test(location.protocol);
+
+  function onApi() {
+    clearTimeout(apiTimer);
+    var vars = { playsinline: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3 };
+    if (location.origin && location.origin !== "null" && /^https?:/.test(location.origin)) vars.origin = location.origin;
+    player = new YT.Player("ytPlayer", {
+      width: "100%", height: "100%", playerVars: vars,
+      events: {
+        onReady: function () {
+          ready = true; player.setVolume(S.volume);
+          if (S.status === "offline") S.status = "idle";
+          emit();
+          if (pending) { var p = pending; pending = null; play(p.key, p.owner, p.quiet); }
+        },
+        onStateChange: onState,
+        onError: onError
+      }
+    });
+  }
+
+  function onState(e) {
+    var st = e.data;
+    if (st === 1) { S.quiet = false; S.playing = true; S.status = "playing"; S.needsTap = false; clearTimeout(watchdog); }
+    else if (st === 2) { S.playing = false; if (S.status !== "missing") S.status = "paused"; }
+    else if (st === 3) { S.status = "loading"; }
+    else if (st === 0) {
+      if (S.loop) { player.seekTo(0, true); player.playVideo(); return; }
+      S.playing = false; S.want = false; S.status = "ended";
+    }
+    emit();
+  }
+  function onError(e) {
+    if (e && (e.data === 153 || e.data === 152) ) { S.playing = false; S.want = false; S.status = "blocked"; emit(); return; }
+    if (S.videoId) bad[S.videoId] = true;
+    S.ci++;
+    if (S.ci < S.cands.length) { start(S.cands[S.ci]); return; }
+    S.playing = false; S.want = false; S.status = "missing"; emit();
+  }
+  function arm() {
+    clearTimeout(watchdog);
+    watchdog = setTimeout(function () {
+      if (!S.want || S.playing || S.status === "missing") return;
+      if (S.quiet) { S.quiet = false; S.want = false; S.status = "idle"; try { player.pauseVideo(); } catch (e) {} emit(); return; }
+      S.needsTap = true; emit();
+    }, S.quiet ? 2500 : 3500);
+  }
+  function start(id) {
+    S.videoId = id; S.status = "loading"; S.want = true; emit();
+    try { player.loadVideoById(id); } catch (e) { onError(); return; }
+    arm();
+  }
+  function play(key, owner, quiet) {
+    S.quiet = !!quiet;
+    if (!quiet) S.userStopped = false;
+    if (key && TRACKS[key]) S.key = key;
+    S.owner = owner || (TRACKS[S.key] && TRACKS[S.key].who) || "";
+    S.want = true;
+    if (!ready) { pending = { key: S.key, owner: S.owner, quiet: S.quiet }; if (S.status !== "offline") S.status = "loading"; emit(); return; }
+    var c = findCandidates(S.key, bad);
+    if (!c.length) { S.quiet = false; S.status = "missing"; S.want = false; S.playing = false; emit(); return; }
+    S.cands = c; S.ci = 0;
+    var ps = player.getPlayerState ? player.getPlayerState() : -1;
+    if (S.videoId === c[0] && ps !== 5 && ps !== -1) { player.playVideo(); arm(); emit(); return; }
+    start(c[0]);
+  }
+  function playId(id, label) {
+    S.key = null; S.owner = label || ""; S.cands = [id]; S.ci = 0; S.userStopped = false; S.quiet = false;
+    if (!ready) return;
+    start(id);
+  }
+  function pause() { S.userStopped = true; S.quiet = false; S.want = false; clearTimeout(watchdog); if (player && ready) player.pauseVideo(); S.playing = false; S.status = "paused"; emit(); }
+  function toggle() {
+    if (S.playing || (S.want && S.status === "loading")) { pause(); return; }
+    if (S.videoId && ready && S.status !== "missing") { S.userStopped = false; S.want = true; player.playVideo(); arm(); emit(); return; }
+    play(S.key || "home");
+  }
+  // Landing music: try straight away (some browsers allow it), otherwise start on the first tap anywhere.
+  function autoStart() {
+    play("home", "the landing page", true);
+    function unlock(e) {
+      if (e.target && e.target.closest && e.target.closest(".card,.dock,.sheet,#viewer,.dialog")) { off(); return; }
+      setTimeout(function () {
+        if (S.playing || S.userStopped) { off(); return; }
+        if (S.want && !S.quiet) return;
+        play("home", "the landing page"); off();
+      }, 0);
+    }
+    function off() { ["pointerdown", "keydown"].forEach(function (t) { document.removeEventListener(t, unlock, true); }); }
+    ["pointerdown", "keydown"].forEach(function (t) { document.addEventListener(t, unlock, true); });
+  }
+  function step(dir) {
+    var i = TRACK_ORDER.indexOf(S.key); if (i < 0) i = 0;
+    var k = TRACK_ORDER[(i + dir + TRACK_ORDER.length) % TRACK_ORDER.length];
+    play(k, TRACKS[k].who);
+  }
+  function setVolume(v) { S.volume = v; prefs.volume = v; store.set(PREF_KEY, prefs); if (player && ready) { player.setVolume(v); if (v > 0 && player.isMuted && player.isMuted()) player.unMute(); } emit(); }
+  function setLoop(b) { S.loop = b; prefs.loop = b; store.set(PREF_KEY, prefs); emit(); }
+  function setAuto(b) { S.auto = b; prefs.auto = b; store.set(PREF_KEY, prefs); emit(); }
+  function nowTitle() {
+    if (S.videoId && titlesById[S.videoId]) return titlesById[S.videoId];
+    return S.key && TRACKS[S.key] ? TRACKS[S.key].title : "Final Fantasy IX";
+  }
+  function ostList() { return SOUNDTRACK.map(function (s) { return { id: s[0], title: s[1] }; }); }
+  function searchUrl(key) { var t = TRACKS[key] ? TRACKS[key].title : nowTitle(); return "https://www.youtube.com/results?search_query=" + encodeURIComponent("FINAL FANTASY IX " + t + " Square Enix"); }
+  return { localFile: function () { return localFile; }, S: S, init: loadApi, autoStart: autoStart, play: play, playId: playId, pause: pause, toggle: toggle, step: step, setVolume: setVolume, setLoop: setLoop, setAuto: setAuto, nowTitle: nowTitle, ostList: ostList, searchUrl: searchUrl, on: function (f) { subs.push(f); } };
+})();
+
+/* ---------- artwork: Final Fantasy Wiki page images, cached ---------- */
+var Art = (function () {
+  var KEY = "ffix9_art_v2", CUSTOM = "ffix9_custom_art_v1";
+  var API = "https://finalfantasy.fandom.com/api.php?format=json&origin=*&action=query&prop=pageimages&piprop=thumbnail&pithumbsize=720&redirects=1";
+  var cache = store.get(KEY, {}), custom = store.get(CUSTOM, {}), pendingIds = {}, subs = [];
+  function url(item) { return custom[item.id] || item.ownImage || item.img || cache[item.id] || null; }
+  function isPending(item) { return !!pendingIds[item.id]; }
+  function setCustom(id, v) { if (v) custom[id] = v; else delete custom[id]; var ok = store.set(CUSTOM, custom); subs.forEach(function (f) { f(id); }); return ok; }
+  function found(id, src) { cache[id] = src; delete pendingIds[id]; store.set(KEY, cache); subs.forEach(function (f) { f(id); }); }
+  function miss(id) { delete pendingIds[id]; subs.forEach(function (f) { f(id); }); }
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+
+  function resolve(items) {
+    var todo = items.filter(function (it) { return it.wiki && !cache[it.id] && !custom[it.id]; });
+    todo.forEach(function (it) { pendingIds[it.id] = true; });
+    if (!todo.length) return;
+    var chunks = []; for (var i = 0; i < todo.length; i += 20) chunks.push(todo.slice(i, i + 20));
+    var p = Promise.resolve();
+    chunks.forEach(function (chunk) {
+      p = p.then(function () {
+        return getJSON(API + "&titles=" + encodeURIComponent(chunk.map(function (c) { return c.wiki; }).join("|"))).then(function (j) {
+          var q = j && j.query || {}, alias = {};
+          (q.normalized || []).forEach(function (n) { alias[n.to] = n.from; });
+          (q.redirects || []).forEach(function (r) { alias[r.to] = alias[r.from] || r.from; });
+          Object.keys(q.pages || {}).forEach(function (pid) {
+            var pg = q.pages[pid], src = pg.thumbnail && pg.thumbnail.source; if (!src) return;
+            var names = [pg.title, alias[pg.title]].filter(Boolean).map(function (s) { return s.toLowerCase().replace(/_/g, " "); });
+            chunk.forEach(function (it) { if (!cache[it.id] && names.indexOf(it.wiki.toLowerCase().replace(/_/g, " ")) !== -1) found(it.id, src); });
+          });
+        }).catch(function () {});
+      });
+    });
+    // anything still missing: wiki search "Name Final Fantasy IX"
+    p.then(function () {
+      var rest = todo.filter(function (it) { return !cache[it.id]; }), k = 0;
+      function nextOne() {
+        if (k >= rest.length) return;
+        var it = rest[k++];
+        var term = it.name.replace(/\(.*?\)/g, "").trim() + " Final Fantasy IX";
+        getJSON("https://finalfantasy.fandom.com/api.php?format=json&origin=*&action=query&generator=search&gsrnamespace=0&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=720&gsrsearch=" + encodeURIComponent(term))
+          .then(function (j) {
+            var pages = j && j.query && j.query.pages ? Object.keys(j.query.pages).map(function (k2) { return j.query.pages[k2]; }) : [];
+            pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+            var hit = pages.filter(function (pg) { return pg.thumbnail; })[0];
+            if (hit) found(it.id, hit.thumbnail.source); else miss(it.id);
+          })
+          .catch(function () { miss(it.id); })
+          .then(nextOne);
+      }
+      for (var c = 0; c < 3; c++) nextOne();
+      todo.forEach(function (it) { if (!rest.length || rest.indexOf(it) === -1) delete pendingIds[it.id]; });
+    });
+  }
+  function proxied(u) { return /^(data|blob):/.test(u) ? null : "https://wsrv.nl/?url=" + encodeURIComponent(u.replace(/^https?:\/\//, "")) + "&w=900&output=webp"; }
+  return { url: url, isPending: isPending, resolve: resolve, setCustom: setCustom, hasCustom: function (id) { return !!custom[id]; }, proxied: proxied, on: function (f) { subs.push(f); } };
+})();
+
+function downscale(file, max) {
+  return new Promise(function (res, rej) {
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = rej; img.src = r.result;
+    };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+
+/* ---------- state ---------- */
+var CUSTOM_ITEMS_KEY = "ffix9_custom_items_v1";
+var customItems = store.get(CUSTOM_ITEMS_KEY, []);
+var filter = "all", query = "", list = [], vi = 0;
+var view = { grid: 0, bg: 0, flip: false, zoom: 1, px: 0, py: 0 };
+var lastFocus = null;
+function all() { return customItems.concat(ROSTER); }
+function isChar(it) { return it.cat === "party" || it.cat === "side"; }
+
+/* ---------- art painting ---------- */
+function paintArt(box, item, big) {
+  box.textContent = "";
+  var u = Art.url(item);
+  if (u) {
+    var img = el("img"); img.alt = item.name; img.referrerPolicy = "no-referrer"; img.decoding = "async";
+    if (!big) img.loading = "lazy";
+    var tried = false;
+    img.onload = function () { img.classList.add("on"); };
+    img.onerror = function () {
+      var p = !tried && Art.proxied(u); tried = true;
+      if (p) { img.src = p; return; }
+      box.textContent = ""; box.appendChild(crest(item, big));
+    };
+    img.src = u; box.appendChild(img);
+  } else if (Art.isPending(item)) {
+    box.appendChild(el("div", "shimmer"));
+  } else {
+    box.appendChild(crest(item, big));
+  }
+}
+function crest(item, big) {
+  var c = el("div", "crest");
+  c.appendChild(el("div", "letter", (item.name || "?").charAt(0)));
+  c.appendChild(el("div", "msg", big ? "No picture yet. Add one below!" : item.name));
+  return c;
+}
+
+/* ---------- grid ---------- */
+var artBoxes = {};
+function card(item, idx) {
+  var b = el("button", "card win"); b.type = "button";
+  b.setAttribute("aria-label", "Draw " + item.name);
+  var art = el("div", "art"); paintArt(art, item, false);
+  (artBoxes[item.id] = artBoxes[item.id] || []).push(art);
+  var st = el("span", "stars", stars(item.diff)); st.setAttribute("aria-label", DIFF[item.diff || 2] + " to draw"); art.appendChild(st);
+  var meta = el("div", "meta");
+  meta.appendChild(el("span", "cat " + CATS[item.cat].cls, CATS[item.cat].label));
+  meta.appendChild(el("span", "name", item.name));
+  meta.appendChild(el("span", "role", item.role));
+  b.appendChild(art); b.appendChild(meta);
+  b.addEventListener("click", function () { openViewer(idx, b); });
+  return b;
+}
+function render() {
+  var everyone = all(), q = query.trim().toLowerCase();
+  ["all", "party", "side", "enemy", "summon"].forEach(function (k) {
+    var n = k === "all" ? everyone.length : everyone.filter(function (i) { return i.cat === k; }).length;
+    document.querySelector('[data-n="' + k + '"]').textContent = n;
+  });
+  var matched = everyone.filter(function (i) {
+    return (filter === "all" || i.cat === filter) &&
+      (!q || (i.name + " " + i.role + " " + i.tip).toLowerCase().indexOf(q) !== -1);
+  });
+  // characters first, then monsters, so viewer order matches the page
+  list = matched.filter(isChar).concat(matched.filter(function (i) { return !isChar(i); }));
+  artBoxes = {};
+  var fc = document.createDocumentFragment(), ff = document.createDocumentFragment(), nc = 0, nf = 0;
+  list.forEach(function (it, idx) { if (isChar(it)) { fc.appendChild(card(it, idx)); nc++; } else { ff.appendChild(card(it, idx)); nf++; } });
+  $("gridChars").textContent = ""; $("gridChars").appendChild(fc);
+  $("gridFoes").textContent = ""; $("gridFoes").appendChild(ff);
+  $("nChars").textContent = nc; $("nFoes").textContent = nf;
+  $("secChars").hidden = !nc; $("secFoes").hidden = !nf; $("empty").hidden = list.length > 0;
+}
+Art.on(function (id) {
+  var it = all().filter(function (x) { return x.id === id; })[0]; if (!it) return;
+  (artBoxes[id] || []).forEach(function (box) { var s = box.querySelector(".stars"); paintArt(box, it, false); if (s) box.appendChild(s); });
+  if (!$("viewer").hidden && list[vi] && list[vi].id === id) paintArt($("vArt"), it, true);
+});
+
+/* ---------- viewer ---------- */
+function applyView() {
+  var sx = view.flip ? -view.zoom : view.zoom;
+  $("pan").style.transform = "translate(" + view.px + "px," + view.py + "px) scale(" + sx + "," + view.zoom + ")";
+  $("zl").textContent = Math.round(view.zoom * 100) + "%";
+  $("tFlip").classList.toggle("on", view.flip);
+  var ov = $("gridOv"); ov.hidden = !view.grid; ov.className = "gridov" + (view.grid === 1 ? " g3" : view.grid === 2 ? " g4" : "");
+  $("tGridL").textContent = ["Grid", "Grid 3×3", "Grid 4×4"][view.grid]; $("tGrid").classList.toggle("on", !!view.grid);
+  var bgs = ["paper", "dark", "blue"]; $("stage").className = "stage " + bgs[view.bg]; $("tBgL").textContent = ["Paper", "Dark", "Blueprint"][view.bg];
+}
+function showItem() {
+  var it = list[vi]; if (!it) return;
+  var c = CATS[it.cat];
+  $("vCat").className = "cat " + c.cls; $("vCat").textContent = c.label;
+  $("vName").textContent = it.name;
+  $("vCount").textContent = (vi + 1) + " / " + list.length;
+  $("vTip").textContent = it.tip;
+  $("vRole").textContent = it.role;
+  $("vDiff").textContent = stars(it.diff) + " " + DIFF[it.diff || 2];
+  var sw = $("vSw"); sw.textContent = "";
+  (it.colors || []).forEach(function (h) { var s = el("span"); var i = el("i"); i.style.background = h; s.appendChild(i); s.appendChild(document.createTextNode(colourName(h))); sw.appendChild(s); });
+  var tr = TRACKS[it.music] || TRACKS.battle1;
+  $("vTheme").textContent = tr.title; $("vThemeKind").textContent = tr.kind;
+  $("vUrl").value = ""; $("vStatus").textContent = "";
+  $("vRevert").hidden = !Art.hasCustom(it.id) || !!it.custom;
+  $("vDelete").hidden = !it.custom;
+  view.zoom = 1; view.flip = false; view.px = 0; view.py = 0;
+  paintArt($("vArt"), it, true);
+  applyView(); syncMusic();
+}
+function openViewer(idx, from) {
+  lastFocus = from || document.activeElement; vi = idx; showItem();
+  $("viewer").hidden = false; document.body.style.overflow = "hidden";
+  $("vClose").focus();
+  var it = list[vi];
+  if (it && Music.S.auto) Music.play(it.music, it.name);
+}
+function closeViewer() { $("viewer").hidden = true; document.body.style.overflow = ""; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+function go(d) {
+  if (!list.length) return;
+  vi = (vi + d + list.length) % list.length; showItem();
+  var it = list[vi];
+  if (it && Music.S.auto && (Music.S.want || Music.S.playing) && Music.S.key !== it.music) Music.play(it.music, it.name);
+}
+
+/* stage gestures: swipe to browse at 100%, drag to move when zoomed */
+(function () {
+  var st = $("stage"), pan = $("pan"), down = null;
+  st.addEventListener("pointerdown", function (e) {
+    if (e.target.closest(".nav")) return;
+    down = { x: e.clientX, y: e.clientY, px: view.px, py: view.py, id: e.pointerId };
+    if (view.zoom > 1) { pan.classList.add("dragging"); try { st.setPointerCapture(e.pointerId); } catch (x) {} }
+  });
+  st.addEventListener("pointermove", function (e) {
+    if (!down || view.zoom <= 1) return;
+    view.px = down.px + (e.clientX - down.x); view.py = down.py + (e.clientY - down.y); applyView();
+  });
+  function end(e) {
+    if (!down) return;
+    pan.classList.remove("dragging");
+    var dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (view.zoom <= 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    down = null;
+  }
+  st.addEventListener("pointerup", end); st.addEventListener("pointercancel", function () { down = null; pan.classList.remove("dragging"); });
+})();
+
+function zoom(d) { view.zoom = Math.max(0.5, Math.min(3, +(view.zoom + d).toFixed(2))); if (view.zoom <= 1) { view.px = 0; view.py = 0; } applyView(); }
+
+/* ---------- music UI ---------- */
+function syncMusic() {
+  var S = Music.S, tr = S.key ? TRACKS[S.key] : null;
+  var busy = S.want && !S.quiet && S.status === "loading";
+  setIcon($("mPlayIc"), S.playing || busy ? "pause" : "play");
+  $("mPlay").setAttribute("aria-label", S.playing ? "Pause" : "Play");
+  $("nowTitle").textContent = Music.nowTitle();
+  var kind = tr ? tr.kind : "Soundtrack";
+  $("nowKind").textContent = kind;
+  if (S.playing) { var eq = el("span", "eq"); eq.innerHTML = "<i></i><i></i><i></i>"; $("nowKind").appendChild(eq); }
+  var sub;
+  if (S.status === "offline") sub = "Music needs YouTube. Check the internet connection.";
+  else if (S.status === "blocked") sub = Music.localFile() ? "Music only works from the web link, not a saved file." : "YouTube refused to play here.";
+  else if (S.status === "missing") sub = "Can't find that song. Tap here for the list.";
+  else if (busy) sub = "Loading...";
+  else if (S.owner) sub = (S.playing ? "Playing for " : "For ") + S.owner;
+  else sub = S.playing ? "Final Fantasy IX soundtrack" : "Tap play for the real soundtrack";
+  $("nowSub").textContent = sub;
+  $("veil").hidden = !!S.videoId;
+  $("tapNote").hidden = !S.needsTap;
+  var dock = $("dock");
+  if (S.needsTap && !dock.classList.contains("needs")) { dock.classList.add("needs", "expanded"); }
+  else if (!S.needsTap && dock.classList.contains("needs")) { dock.classList.remove("needs", "expanded"); }
+
+  var it = !$("viewer").hidden && list[vi];
+  if (it) {
+    var mine = S.key === it.music && (S.playing || busy);
+    setIcon($("vPlayIc"), mine ? "pause" : "play");
+    $("vPlay").setAttribute("aria-label", mine ? "Pause theme" : "Play this theme");
+  }
+  $("tLoop").setAttribute("aria-pressed", String(S.loop));
+  $("tAuto").setAttribute("aria-pressed", String(S.auto));
+  $("vol").value = S.volume;
+  if (!$("musicSheet").hidden) fillSheet();
+}
+Music.on(syncMusic);
+
+function trackRow(label, who, current, onClick, num) {
+  var b = el("button", "trk"); b.type = "button";
+  if (num != null) b.appendChild(el("span", "num", String(num)));
+  b.appendChild(icon(current && Music.S.playing ? "pause" : "play", true));
+  b.appendChild(el("span", null, label));
+  if (who) b.appendChild(el("span", "who", who));
+  if (current) b.setAttribute("aria-current", "true");
+  b.addEventListener("click", onClick);
+  return b;
+}
+function fillSheet() {
+  var S = Music.S, tl = $("themeList"), fl = $("fullList");
+  tl.textContent = "";
+  TRACK_ORDER.forEach(function (k) {
+    var t = TRACKS[k], cur = S.key === k;
+    tl.appendChild(trackRow(t.title, t.who, cur, function () { if (cur && S.playing) Music.pause(); else Music.play(k, t.who); }));
+  });
+  fl.textContent = "";
+  var ost = Music.ostList();
+  $("fullHead").hidden = !ost.length;
+  ost.forEach(function (e, i) {
+    var cur = S.videoId === e.id && !S.key;
+    fl.appendChild(trackRow(e.title, "", cur, function () { if (cur && S.playing) Music.pause(); else Music.playId(e.id, "the whole soundtrack"); }, i + 1));
+  });
+  var note = $("musicNote"); note.textContent = "";
+  if (S.status === "offline") note.textContent = "The music comes from YouTube, which isn't reachable right now.";
+  else if (S.status === "missing") {
+    note.appendChild(document.createTextNode("That song wouldn't play here. "));
+    var a2 = el("a", null, "Search YouTube"); a2.href = Music.searchUrl(S.key); a2.target = "_blank"; a2.rel = "noopener"; note.appendChild(a2);
+  }
+}
+function openSheet() { fillSheet(); $("musicScrim").hidden = false; $("musicSheet").hidden = false; $("sheetClose").focus(); }
+function closeSheet() { $("musicScrim").hidden = true; $("musicSheet").hidden = true; }
+
+/* ---------- events ---------- */
+document.querySelectorAll(".tab").forEach(function (t) {
+  t.addEventListener("click", function () {
+    document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+    t.setAttribute("aria-pressed", "true"); filter = t.getAttribute("data-f"); render();
+  });
+});
+$("q").addEventListener("input", function (e) { query = e.target.value; $("qClear").hidden = !query; render(); });
+$("qClear").addEventListener("click", function () { $("q").value = ""; query = ""; $("qClear").hidden = true; render(); $("q").focus(); });
+$("resetAll").addEventListener("click", function () { $("q").value = ""; query = ""; $("qClear").hidden = true; document.querySelector('.tab[data-f="all"]').click(); });
+
+$("vClose").addEventListener("click", closeViewer);
+$("vPrev").addEventListener("click", function () { go(-1); });
+$("vNext").addEventListener("click", function () { go(1); });
+$("tGrid").addEventListener("click", function () { view.grid = (view.grid + 1) % 3; applyView(); });
+$("tBg").addEventListener("click", function () { view.bg = (view.bg + 1) % 3; applyView(); });
+$("tFlip").addEventListener("click", function () { view.flip = !view.flip; applyView(); });
+$("tIn").addEventListener("click", function () { zoom(0.25); });
+$("tOut").addEventListener("click", function () { zoom(-0.25); });
+$("tReset").addEventListener("click", function () { view = { grid: 0, bg: 0, flip: false, zoom: 1, px: 0, py: 0 }; applyView(); });
+$("vPlay").addEventListener("click", function () {
+  var it = list[vi]; if (!it) return;
+  var S = Music.S;
+  if (S.key === it.music && (S.playing || (S.want && S.status === "loading"))) Music.pause(); else Music.play(it.music, it.name);
+});
+
+$("vUrlSave").addEventListener("click", function () {
+  var it = list[vi], v = $("vUrl").value.trim(); if (!it || !v) return;
+  if (!/^https?:\/\//i.test(v)) { $("vStatus").textContent = "That link needs to start with https://"; return; }
+  Art.setCustom(it.id, v); $("vStatus").textContent = "Picture changed."; $("vRevert").hidden = !!it.custom;
+});
+$("vFile").addEventListener("change", function (e) {
+  var it = list[vi], f = e.target.files && e.target.files[0]; if (!it || !f) return;
+  $("vStatus").textContent = "Loading photo...";
+  downscale(f, 900).then(function (d) {
+    var ok = Art.setCustom(it.id, d);
+    $("vStatus").textContent = ok ? "Photo added." : "Photo added for now, but this browser is too full to remember it next time.";
+    $("vRevert").hidden = !!it.custom;
+  }).catch(function () { $("vStatus").textContent = "Couldn't read that photo."; });
+  e.target.value = "";
+});
+$("vRevert").addEventListener("click", function () { var it = list[vi]; if (!it) return; Art.setCustom(it.id, null); $("vStatus").textContent = "Back to the wiki picture."; $("vRevert").hidden = true; });
+$("vDelete").addEventListener("click", function () {
+  var it = list[vi]; if (!it || !it.custom) return;
+  customItems = customItems.filter(function (c) { return c.id !== it.id; });
+  store.set(CUSTOM_ITEMS_KEY, customItems); Art.setCustom(it.id, null);
+  closeViewer(); render();
+});
+
+$("mPlay").addEventListener("click", function () { Music.toggle(); });
+$("mNext").addEventListener("click", function () { Music.step(1); });
+$("mPrev").addEventListener("click", function () { Music.step(-1); });
+$("mList").addEventListener("click", openSheet);
+$("nowBtn").addEventListener("click", openSheet);
+$("vid").addEventListener("click", function (e) { if (e.target === $("vid") || e.target.closest(".veil")) $("dock").classList.toggle("expanded"); });
+$("sheetClose").addEventListener("click", closeSheet);
+$("musicScrim").addEventListener("click", closeSheet);
+$("vol").addEventListener("input", function (e) { Music.setVolume(+e.target.value); });
+$("tLoop").addEventListener("click", function () { Music.setLoop(!Music.S.loop); });
+$("tAuto").addEventListener("click", function () { Music.setAuto(!Music.S.auto); });
+
+function openAdd() { $("addScrim").hidden = false; $("addDlg").hidden = false; $("aStatus").textContent = ""; $("aName").focus(); }
+function closeAdd() { $("addScrim").hidden = true; $("addDlg").hidden = true; }
+$("addOpen").addEventListener("click", openAdd);
+$("addCancel").addEventListener("click", closeAdd);
+$("addScrim").addEventListener("click", closeAdd);
+$("addForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var name = $("aName").value.trim(); if (!name) return;
+  var urlv = $("aUrl").value.trim(), file = $("aFile").files && $("aFile").files[0];
+  var item = { id: "custom-" + Date.now(), name: name, cat: $("aCat").value, role: "Your own picture", music: $("aCat").value === "enemy" ? "battle1" : $("aCat").value === "summon" ? "battle2" : "melodies", diff: 2, colors: [], tip: $("aTip").value.trim() || "Start with big simple shapes like circles and triangles, then add the details!", custom: true };
+  var finish = function (img) {
+    if (img) item.ownImage = img;
+    customItems.unshift(item);
+    var ok = store.set(CUSTOM_ITEMS_KEY, customItems);
+    if (!ok && img && /^data:/.test(img)) { $("aStatus").textContent = "Added, but the photo is too big for this browser to remember next time."; }
+    e.target.reset(); closeAdd();
+    document.querySelector('.tab[data-f="all"]').click();
+  };
+  if (file) { $("aStatus").textContent = "Loading photo..."; downscale(file, 700).then(finish).catch(function () { $("aStatus").textContent = "Couldn't read that photo."; }); }
+  else finish(/^https?:\/\//i.test(urlv) ? urlv : null);
+});
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") { if (!$("addDlg").hidden) closeAdd(); else if (!$("musicSheet").hidden) closeSheet(); else if (!$("viewer").hidden) closeViewer(); return; }
+  if ($("viewer").hidden || /input|textarea|select/i.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight") go(1);
+  else if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === "g") $("tGrid").click();
+  else if (e.key === "f") $("tFlip").click();
+  else if (e.key === "+" || e.key === "=") zoom(0.25);
+  else if (e.key === "-") zoom(-0.25);
+});
+
+/* ---------- boot ---------- */
+$("ver").textContent = VERSION;
+Art.resolve(ROSTER.filter(function (i) { return !i.img; }));
+render();
+syncMusic();
+Music.init();
+Music.autoStart();
+
+window.__FFIX = { findCandidates: findCandidates, SOUNDTRACK: SOUNDTRACK, TRACKS: TRACKS, ROSTER: ROSTER, colourName: colourName, Music: Music };
+})();
+</script>
+</body>
+</html>
