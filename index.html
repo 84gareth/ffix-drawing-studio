@@ -235,6 +235,34 @@ summary{cursor:pointer;color:var(--gold-hi);padding:4px 0}
 .form label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
 .form .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 
+/* Rankings */
+.people{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.person{height:36px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(223,229,245,.3);background:rgba(20,28,68,.85);color:var(--muted);font-weight:800;font-size:13px}
+.person[aria-selected="true"]{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#2a1c05;border-color:#fff3d2}
+.addperson{display:inline-flex;gap:4px;align-items:center}
+.addperson input{height:36px;width:130px;padding:0 10px;border-radius:999px;border:1.5px dashed rgba(223,229,245,.4);background:rgba(10,15,39,.6);font-weight:700;font-size:16px;outline:none}
+.addperson input:focus{border-color:var(--gold);border-style:solid}
+.ranklist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:620px}
+.rank-row{display:flex;align-items:center;gap:10px;padding:6px 8px;min-height:64px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.rank-row.dragging{z-index:20;cursor:grabbing;box-shadow:0 18px 34px rgba(0,0,0,.65),inset 0 0 0 2px var(--gold);transition:none}
+.rank-row.ghost{opacity:.25}
+.rank-row.settle{transition:transform .18s ease}
+.rank-row.pop{animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.04)}}
+.rk{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:Cinzel,serif;font-weight:800;font-size:18px;background:rgba(10,15,39,.6);border:2px solid rgba(223,229,245,.35);text-shadow:none}
+.rk.r1{background:linear-gradient(180deg,#fff1c4,#f4c86e 55%,#b98325);color:#3a2604;border-color:#fff6d8}
+.rk.r2{background:linear-gradient(180deg,#ffffff,#c9d1e3 55%,#8d97ad);color:#1f2638;border-color:#fff}
+.rk.r3{background:linear-gradient(180deg,#ffd9b5,#d58a4f 55%,#8e4f22);color:#2f1606;border-color:#ffe6cf}
+.rthumb{flex:none;width:52px;height:52px;border-radius:8px;background:var(--paper);display:grid;place-items:center;overflow:hidden}
+.rthumb img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
+.rname{flex:1;min-width:0;line-height:1.2}
+.rname b{display:block;font-family:Cinzel,serif;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rname small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmove{flex:none;width:34px;height:34px;border-radius:8px;border:1.5px solid rgba(223,229,245,.3);background:rgba(13,19,48,.55);display:grid;place-items:center;padding:0}
+.rmove:disabled{opacity:.3}
+.rgrip{flex:none;color:var(--gold);opacity:.8}
+.rank-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media (max-width:560px){#rankView .sec-head p{display:none}#rankView .sec-head{margin-bottom:8px}#rankView .sec-head h2{font-size:19px}.people{margin-bottom:8px}.ranklist{gap:5px}.rank-row{gap:7px;min-height:52px;padding:4px 6px}.rthumb{width:42px;height:42px}.rk{width:30px;height:30px;font-size:15px}.rname b{font-size:14px}.rmove{width:30px;height:30px}.rank-acts{margin-top:10px}}
 @media (min-width:560px){
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .btn .lbl{display:inline}.btn.icon{width:auto;padding:0 14px}
@@ -290,6 +318,11 @@ summary{cursor:pointer;color:var(--gold-hi);padding:4px 0}
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.5 4-3.5M13 9.5C14 8 15 7 17 7h3M17 4l3 3-3 3M17 14l3 3-3 3"/></symbol>
   <symbol id="i-brush" viewBox="0 0 24 24"><path d="M20 4L10 14"/><path d="M10 14c-3 0-5 2-5 4s-1 2-2 2c4 1 9 0 9-4z"/></symbol>
 </svg>
 
@@ -318,6 +351,7 @@ summary{cursor:pointer;color:var(--gold-hi);padding:4px 0}
     </div>
     <nav class="tabs" aria-label="Filter">
       <button class="tab" data-f="all" aria-pressed="true"><svg class="ic"><use href="#i-all"/></svg>All <span class="n" data-n="all">0</span></button>
+      <button class="tab" data-f="rank" aria-pressed="false"><svg class="ic"><use href="#i-trophy"/></svg>My Favourites</button>
       <button class="tab" data-f="party" aria-pressed="false"><svg class="ic"><use href="#i-sword"/></svg>Heroes <span class="n" data-n="party">0</span></button>
       <button class="tab" data-f="side" aria-pressed="false"><svg class="ic"><use href="#i-crown"/></svg>Friends &amp; Rivals <span class="n" data-n="side">0</span></button>
       <button class="tab" data-f="enemy" aria-pressed="false"><svg class="ic"><use href="#i-claw"/></svg>Monsters <span class="n" data-n="enemy">0</span></button>
@@ -337,6 +371,16 @@ summary{cursor:pointer;color:var(--gold-hi);padding:4px 0}
     <p>Try another name, like Vivi, Chocobo, Kuja or Bahamut.</p>
     <button class="btn gold" id="resetAll" type="button">Show everyone</button>
   </div>
+
+  <section class="sec" id="rankView" hidden>
+    <div class="sec-head"><h2>My Favourite Heroes</h2><p>Drag them into order. Your favourite goes at the top!</p></div>
+    <div class="people" id="rankPeople" role="tablist" aria-label="Whose list"></div>
+    <ol class="ranklist" id="rankList" aria-label="Hero ranking"></ol>
+    <div class="rank-acts">
+      <button class="btn" id="rankShuffle" type="button"><svg class="ic"><use href="#i-shuffle"/></svg>Mix them up</button>
+      <button class="btn" id="rankReset" type="button"><svg class="ic"><use href="#i-reset"/></svg>Start again</button>
+    </div>
+  </section>
 
   <section class="sec" id="secChars">
     <div class="sec-head"><h2>Characters <span class="count" id="nChars">0</span></h2><p>Heroes, friends and villains</p></div>
@@ -472,7 +516,7 @@ summary{cursor:pointer;color:var(--gold-hi);padding:4px 0}
 <script>
 (function () {
 "use strict";
-var VERSION = "2.6.2";
+var VERSION = "2.7.0";
 
 /* ---------- helpers ---------- */
 function $(id) { return document.getElementById(id); }
@@ -1082,6 +1126,14 @@ function card(item, idx) {
   return b;
 }
 function render() {
+  var ranking = filter === "rank";
+  $("rankView").hidden = !ranking;
+  document.querySelector("main .hint").hidden = ranking;
+  if (ranking) {
+    $("secChars").hidden = true; $("secFoes").hidden = true; $("empty").hidden = true;
+    Rank.render();
+    return;
+  }
   var everyone = all(), q = query.trim().toLowerCase();
   ["all", "party", "side", "enemy", "summon"].forEach(function (k) {
     var n = k === "all" ? everyone.length : everyone.filter(function (i) { return i.cat === k; }).length;
@@ -1254,7 +1306,11 @@ document.querySelectorAll(".tab").forEach(function (t) {
     t.setAttribute("aria-pressed", "true"); filter = t.getAttribute("data-f"); render();
   });
 });
-$("q").addEventListener("input", function (e) { query = e.target.value; $("qClear").hidden = !query; render(); });
+$("q").addEventListener("input", function (e) {
+  query = e.target.value; $("qClear").hidden = !query;
+  if (filter === "rank" && query) { document.querySelector('.tab[data-f="all"]').click(); return; }
+  render();
+});
 $("qClear").addEventListener("click", function () { $("q").value = ""; query = ""; $("qClear").hidden = true; render(); $("q").focus(); });
 $("resetAll").addEventListener("click", function () { $("q").value = ""; query = ""; $("qClear").hidden = true; document.querySelector('.tab[data-f="all"]').click(); });
 
@@ -1341,15 +1397,134 @@ document.addEventListener("keydown", function (e) {
   else if (e.key === "-") zoom(-0.25);
 });
 
+/* ---------- rankings: drag the heroes into order ---------- */
+var Rank = (function () {
+  var KEY = "ffix9_rankings_v1";
+  var HEROES = ["zidane", "vivi", "garnet", "steiner", "freya", "quina", "eiko", "amarant"];
+  var data = store.get(KEY, null);
+  function fresh(name) { return { id: "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e4), name: name, order: HEROES.slice() }; }
+  if (!data || !data.people || !data.people.length) { data = { active: null, people: [fresh("My list")] }; }
+  data.people.forEach(function (p) { // keep lists valid if the hero line-up ever changes
+    p.order = p.order.filter(function (id) { return HEROES.indexOf(id) !== -1; });
+    HEROES.forEach(function (id) { if (p.order.indexOf(id) === -1) p.order.push(id); });
+  });
+  if (!data.active || !data.people.some(function (p) { return p.id === data.active; })) data.active = data.people[0].id;
+  function save() { store.set(KEY, data); }
+  function me() { return data.people.filter(function (p) { return p.id === data.active; })[0]; }
+  function hero(id) { return ROSTER.filter(function (r) { return r.id === id; })[0]; }
+
+  function renderPeople() {
+    var box = $("rankPeople"); box.textContent = "";
+    data.people.forEach(function (p) {
+      var b = el("button", "person", p.name); b.type = "button"; b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(p.id === data.active));
+      b.addEventListener("click", function () { data.active = p.id; save(); render(); });
+      box.appendChild(b);
+    });
+    var f = el("form", "addperson");
+    var inp = el("input"); inp.placeholder = "Add a name"; inp.maxLength = 16; inp.setAttribute("aria-label", "Add another person's list");
+    var add = el("button", "rmove"); add.type = "submit"; add.setAttribute("aria-label", "Add list"); add.appendChild(icon("plus"));
+    f.appendChild(inp); f.appendChild(add);
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); var n = inp.value.trim(); if (!n) { inp.focus(); return; }
+      var p = fresh(n); data.people.push(p); data.active = p.id; save(); render();
+    });
+    box.appendChild(f);
+  }
+  function renderList(popId) {
+    var ol = $("rankList"), p = me(); ol.textContent = "";
+    p.order.forEach(function (id, i) {
+      var h = hero(id); if (!h) return;
+      var li = el("li", "rank-row win"); li.setAttribute("data-id", id);
+      li.setAttribute("aria-label", (i + 1) + ". " + h.name);
+      var rk = el("span", "rk" + (i < 3 ? " r" + (i + 1) : ""), String(i + 1));
+      var th = el("span", "rthumb"); var im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.draggable = false; if (h.img) im.src = h.img; th.appendChild(im);
+      var nm = el("span", "rname"); nm.appendChild(el("b", null, h.name.split(" (")[0])); nm.appendChild(el("small", null, i === 0 ? "Number one favourite!" : h.role));
+      var up = el("button", "rmove"); up.type = "button"; up.setAttribute("aria-label", "Move " + h.name + " up"); up.appendChild(icon("up")); up.disabled = i === 0;
+      var dn = el("button", "rmove"); dn.type = "button"; dn.setAttribute("aria-label", "Move " + h.name + " down"); dn.appendChild(icon("down")); dn.disabled = i === p.order.length - 1;
+      up.addEventListener("click", function () { move(id, -1); });
+      dn.addEventListener("click", function () { move(id, 1); });
+      var grip = el("span", "rgrip"); grip.appendChild(icon("grip"));
+      li.appendChild(rk); li.appendChild(th); li.appendChild(nm); li.appendChild(up); li.appendChild(dn); li.appendChild(grip);
+      if (id === popId) li.classList.add("pop");
+      ol.appendChild(li);
+    });
+  }
+  function commit(order, movedId) {
+    var p = me(), wasTop = p.order[0];
+    p.order = order; save(); renderList(movedId);
+    if (order[0] !== wasTop && order[0] === movedId) { var h = hero(movedId); if (h && Music.S.auto) Music.play(h.music, h.name); }
+  }
+  function move(id, d) {
+    var o = me().order.slice(), i = o.indexOf(id), j = i + d;
+    if (j < 0 || j >= o.length) return;
+    o.splice(i, 1); o.splice(j, 0, id); commit(o, id);
+  }
+  function shuffle() {
+    var o = HEROES.slice();
+    for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = o[i]; o[i] = o[j]; o[j] = t; }
+    commit(o, null);
+  }
+  function reset() { commit(HEROES.slice(), null); }
+
+  // Pointer dragging (works with fingers and mice)
+  var drag = null;
+  function onDown(e) {
+    var li = e.target.closest(".rank-row"); if (!li || e.target.closest("button")) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    var rows = Array.prototype.slice.call($("rankList").children);
+    drag = { li: li, id: li.getAttribute("data-id"), startY: e.clientY, rows: rows, from: rows.indexOf(li), to: rows.indexOf(li), moved: false, pid: e.pointerId,
+      tops: rows.map(function (r) { var b = r.getBoundingClientRect(); return b.top + b.height / 2; }), h: li.getBoundingClientRect().height + 8 };
+    try { li.setPointerCapture(e.pointerId); } catch (x) {}
+  }
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    var dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.abs(dy) < 6) return;
+    if (!drag.moved) { drag.moved = true; drag.li.classList.add("dragging"); drag.rows.forEach(function (r) { if (r !== drag.li) r.classList.add("settle"); }); }
+    e.preventDefault();
+    drag.li.style.transform = "translateY(" + dy + "px) scale(1.02)";
+    var y = drag.tops[drag.from] + dy, to = 0;
+    drag.tops.forEach(function (t, i) { if (i !== drag.from && y > t) to++; });
+    drag.to = to;
+    drag.rows.forEach(function (r, i) {
+      if (r === drag.li) return;
+      var shift = 0;
+      if (drag.from < to && i > drag.from && i <= to) shift = -drag.h;
+      if (drag.from > to && i < drag.from && i >= to) shift = drag.h;
+      r.style.transform = shift ? "translateY(" + shift + "px)" : "";
+    });
+  }
+  function onUp(e) {
+    if (!drag || (e.pointerId !== undefined && e.pointerId !== drag.pid)) return;
+    var d = drag; drag = null;
+    d.rows.forEach(function (r) { r.style.transform = ""; r.classList.remove("settle", "dragging"); });
+    if (!d.moved || d.to === d.from) return;
+    var o = me().order.slice(); o.splice(d.from, 1); o.splice(d.to, 0, d.id);
+    commit(o, d.id);
+  }
+  function bind() {
+    var ol = $("rankList");
+    ol.addEventListener("pointerdown", onDown);
+    ol.addEventListener("pointermove", onMove);
+    ol.addEventListener("pointerup", onUp);
+    ol.addEventListener("pointercancel", onUp);
+    $("rankShuffle").addEventListener("click", shuffle);
+    $("rankReset").addEventListener("click", reset);
+  }
+  return { render: function () { renderPeople(); renderList(); }, bind: bind, move: move, order: function () { return me().order.slice(); }, data: function () { return data; } };
+})();
+
 /* ---------- boot ---------- */
 $("ver").textContent = VERSION;
+Rank.bind();
 Art.resolve(ROSTER.filter(function (i) { return !i.img; }));
 render();
 syncMusic();
 Music.init();
 Music.autoStart();
 
-window.__FFIX = { findCandidates: findCandidates, SOUNDTRACK: SOUNDTRACK, TRACKS: TRACKS, ROSTER: ROSTER, colourName: colourName, Music: Music };
+window.__FFIX = { Rank: Rank, findCandidates: findCandidates, SOUNDTRACK: SOUNDTRACK, TRACKS: TRACKS, ROSTER: ROSTER, colourName: colourName, Music: Music };
 })();
 </script>
 </body>
