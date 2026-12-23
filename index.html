@@ -540,7 +540,7 @@ body.g-oot .tab[aria-pressed="true"]{background:linear-gradient(180deg,var(--gol
 <script>
 (function () {
 "use strict";
-var VERSION = "3.2.2";
+var VERSION = "3.2.3";
 
 /* ---------- helpers ---------- */
 function $(id) { return document.getElementById(id); }
@@ -942,6 +942,7 @@ var OOT_ROSTER_SRC = [
   ["impa", "char", "9/9c", "Impa_Render", 0, "Impa", "Zelda's Sheikah guardian", "kakariko", 2, ["#4d4d4f", "#6d6e71", "#b98852", "#908f8f"], "Draw a tall strong woman with silver hair in a bun, and the red Sheikah eye on her clothes."],
   ["nabooru", "char", "1/13", "Nabooru_Render", 1, "Nabooru", "Gerudo thief with a good heart", "gerudo", 3, ["#714b2b", "#8e6e54", "#ceae95", "#af8e72"], "Draw her red ponytail, a jewel on her forehead, baggy trousers and gold bracelets."],
   ["rauru", "char", "1/1d", "Rauru_Render", 1, "Rauru", "Sage of Light", "sages", 2, ["#8f372f", "#502d18", "#cc954a", "#8e7450"], "Draw a wise old man with a bald head, a long white beard and flowing orange robes."],
+  ["ganondorf", "char", "5/5e", "Ganondorf_Render", 2, "Ganondorf", "King of the Gerudo", "tower", 3, ["#342d2b", "#534d4b", "#150e0c", "#726e6e"], "Draw a giant man with red hair, a big nose and a jewel on his forehead. Add his dark armour and a long cape."],
   ["owl", "char", "4/49", "Kaepora_Gaebora_Render", 1, "Kaepora Gaebora", "The wise talking owl", "owl", 2, ["#4f2c13", "#724b30", "#8f6d51", "#d9c6b0"], "Start with a round body and a big round head. Add huge eyes with eyebrows, a little beak and fluffy feathers."],
   ["malon", "char", "4/48", "Malon_Model", 0, "Malon", "Lon Lon Ranch farm girl", "lonlon", 2, ["#8b9634", "#e4d9c3", "#aa522e", "#a99077"], "Draw her long red hair, a yellow scarf and a white dress with a purple apron. She sings Epona's Song!"],
   ["epona", "char", "1/1b", "Epona_Model_2", 1, "Epona", "Link's loyal horse", "horse", 3, ["#8a3a1e", "#f1e7d6", "#4f7a3a", "#6d8fb3"], "Draw Epona rearing up on her back legs with Link riding her. Give her a white mane, white socks and a long flowing tail."],
@@ -1042,7 +1043,7 @@ var OOT_ROSTER_SRC = [
   ["deadhand", "boss", "2/20", "Dead_Hand_Model", 1, "Dead Hand", "Mini-boss of the Bottom of the Well", "midboss", 2, ["#4b352d", "#90756c", "#70554b"], "Draw a pale creepy body with a little head and very long arms sticking out of the ground."],
   ["bongobongo", "boss", "9/94", "OoT3D_Bongo_Bongo_Model", 2, "Bongo Bongo", "Boss of the Shadow Temple", "boss", 3, ["#4e6d71", "#304b33", "#530218", "#15132d"], "Draw two giant floating hands, then a spooky body with one big red eye in the middle."],
   ["ironknuckle3", "boss", "3/34", "Iron_Knuckle_Model_2", 1, "Iron Knuckle (Ganon's Castle)", "Smashes pillars in one blow", "midboss", 3, ["#704e48", "#ab776d", "#d3b2ab", "#2b1711"], "Draw heavy armour, a horned helmet and an enormous axe."],
-  ["ganondorf", "boss", "5/5e", "Ganondorf_Render", 2, "Ganondorf", "Great King of Evil", "ganondorf", 3, ["#342d2b", "#534d4b", "#150e0c", "#726e6e"], "Draw a giant man with red hair, a jewel on his forehead, dark armour and a long cape. Make him look mean!"],
+  ["ganondorf-boss", "boss", "5/5e", "Ganondorf_Render", 2, "Ganondorf", "Great King of Evil", "ganondorf", 3, ["#342d2b", "#534d4b", "#150e0c", "#726e6e"], "Draw a giant man with red hair, a jewel on his forehead, dark armour and a long cape. Make him look mean!"],
   ["ganon", "boss", "f/f2", "The_Final_Battle_Ganon", 1, "Ganon", "The Demon King, final boss", "ganon", 3, ["#2b2b2e", "#7a1f1f", "#6d6a60", "#b9a070"], "Draw a giant boar monster with tusks, horns and wild hair, holding two huge swords!"],
   ["kokirisword", "item", "2/2f", "Kokiri_Sword_Render", 0, "Kokiri Sword", "Young Link's first sword", "kokiri", 1, ["#6d5035", "#b5b2aa", "#97938a", "#d4d2cc"], "Draw a short straight blade, a little crossguard and a blue handle."],
   ["mastersword", "item", "d/d7", "Master_Sword_Icon", 1, "Master Sword", "The legendary blade of evil's bane", "tot", 2, ["#737b88", "#e8f3fd", "#9099a8", "#2a2e6e"], "Draw a long straight blade, a purple guard shaped like wings, and the Triforce mark on the blade."],
@@ -1145,7 +1146,7 @@ var GAMES = {
     rankLists: [
       { key: "chars", label: "Characters", title: "My Favourite Characters" },
       { key: "items", label: "Items", title: "My Favourite Items", ids: ["kokirisword", "mastersword", "biggoronsword", "dekushield", "hylianshield", "mirrorshield", "slingshot", "fairybow", "boomerang", "hookshot", "longshot", "hammer", "bomb", "bombchu", "ocarina", "lens", "ironboots", "hoverboots", "kokiritunic", "gorontunic", "zoratunic", "goronbracelet", "gauntlets", "dinsfire", "faroreswind", "nayruslove"] },
-      { key: "bosses", label: "Bosses", title: "My Favourite Bosses", ids: ["gohma", "kingdodongo", "barinade", "phantomganon", "volvagia", "morpha", "bongobongo", "twinrova", "ganondorf", "ganon"] },
+      { key: "bosses", label: "Bosses", title: "My Favourite Bosses", ids: ["gohma", "kingdodongo", "barinade", "phantomganon", "volvagia", "morpha", "bongobongo", "twinrova", "ganondorf-boss", "ganon"] },
       { key: "dungeons", label: "Dungeons", title: "My Favourite Dungeons", ids: ["deku", "dodongocavern", "jabujabu", "foresttemple", "firetemple", "watertemple", "shadowtemple", "spirittemple", "well", "icecavern", "ganonscastle"] }
     ],
     search: "Search Link, Navi, Epona...", empty: "Try another name, like Link, Navi, Epona or Gohma.",
