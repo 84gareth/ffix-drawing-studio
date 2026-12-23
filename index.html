@@ -316,6 +316,16 @@ body.g-oot{
 body.g-oot .top{background:linear-gradient(180deg,rgba(4,18,11,.97),rgba(4,18,11,.9))}
 body.g-oot .tab{background:rgba(16,48,29,.85)}
 body.g-oot .tab[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#2a1c05}
+
+.rcats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding:2px 0}
+.rcats::-webkit-scrollbar{display:none}
+.rcat{flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:10px;border:2px solid rgba(223,229,245,.3);background:rgba(255,255,255,.06);color:var(--text);font-weight:900;font-size:14px}
+.rcat .ic{width:18px;height:18px}
+.rcat[aria-selected="true"]{border-color:var(--gold);background:rgba(244,200,110,.18);color:var(--gold-hi);box-shadow:0 0 0 3px rgba(244,200,110,.18)}
+/* long lists must still scroll on touch: only the picture, number and grip start a drag */
+.rank-row{touch-action:pan-y}
+.rank-row .rk,.rank-row .rthumb,.rank-row .rgrip{touch-action:none}
+.rank-row.dragging .rthumb img{transform:scale(1.06)}
 </style>
 </head>
 <body>
@@ -397,7 +407,8 @@ body.g-oot .tab[aria-pressed="true"]{background:linear-gradient(180deg,var(--gol
   </div>
 
   <section class="sec" id="rankView" hidden>
-    <div class="sec-head"><h2 id="rankTitle">My Favourite Heroes</h2><p>Drag them into order. Your favourite goes at the top!</p></div>
+    <div class="sec-head"><h2 id="rankTitle">My Favourite Heroes</h2><p>Drag a picture into place. Your favourite goes at the top!</p></div>
+    <div class="rcats" id="rankCats" role="tablist" aria-label="What to rank"></div>
     <div class="people" id="rankPeople" role="tablist" aria-label="Whose list"></div>
     <ol class="ranklist" id="rankList" aria-label="Hero ranking"></ol>
     <div class="rank-acts">
@@ -525,7 +536,7 @@ body.g-oot .tab[aria-pressed="true"]{background:linear-gradient(180deg,var(--gol
 <script>
 (function () {
 "use strict";
-var VERSION = "3.0.0";
+var VERSION = "3.2.0";
 
 /* ---------- helpers ---------- */
 function $(id) { return document.getElementById(id); }
@@ -913,6 +924,7 @@ var FF_CATS = {
 
 /* ---------- Ocarina of Time (Nintendo Switch 2) roster ---------- */
 // In-game models, renders and menu icons from the remake, via the Zelda Wiki (cdn.wikimg.net). Checked to load on other sites.
+// A few the remake has no picture of yet (file names starting OoT3D_) are the official Ocarina of Time 3D models.
 // [id, category, hash folder, file name, size (0 = small original, 1 = 480px card + original, 2 = 480px card + 960px viewer), name, role, music, difficulty, colours, tip]
 var OOT_ROSTER_SRC = [
   ["link-kid", "char", "e/ee", "Child_Link_Render", 1, "Young Link", "Hero of Kokiri Forest", "kokiri", 2, ["#6e4b32", "#6d8a56", "#2f2d19", "#d1926a"], "Start with his long pointy green cap and pointy elf ears. Add his green tunic with a belt, the Kokiri Sword and the wooden Deku Shield."],
@@ -926,88 +938,111 @@ var OOT_ROSTER_SRC = [
   ["impa", "char", "9/9c", "Impa_Render", 0, "Impa", "Zelda's Sheikah guardian", "kakariko", 2, ["#4d4d4f", "#6d6e71", "#b98852", "#908f8f"], "Draw a tall strong woman with silver hair in a bun, and the red Sheikah eye on her clothes."],
   ["nabooru", "char", "1/13", "Nabooru_Render", 1, "Nabooru", "Gerudo thief with a good heart", "gerudo", 3, ["#714b2b", "#8e6e54", "#ceae95", "#af8e72"], "Draw her red ponytail, a jewel on her forehead, baggy trousers and gold bracelets."],
   ["rauru", "char", "1/1d", "Rauru_Render", 1, "Rauru", "Sage of Light", "sages", 2, ["#8f372f", "#502d18", "#cc954a", "#8e7450"], "Draw a wise old man with a bald head, a long white beard and flowing orange robes."],
-  ["ganondorf", "char", "5/5e", "Ganondorf_Render", 2, "Ganondorf", "King of the Gerudo", "tower", 3, ["#342d2b", "#534d4b", "#150e0c", "#726e6e"], "Draw a giant man with red hair, a big nose and a jewel on his forehead. Add his dark armour and a long cape."],
   ["owl", "char", "4/49", "Kaepora_Gaebora_Render", 1, "Kaepora Gaebora", "The wise talking owl", "owl", 2, ["#4f2c13", "#724b30", "#8f6d51", "#d9c6b0"], "Start with a round body and a big round head. Add huge eyes with eyebrows, a little beak and fluffy feathers."],
   ["malon", "char", "4/48", "Malon_Model", 0, "Malon", "Lon Lon Ranch farm girl", "lonlon", 2, ["#8b9634", "#e4d9c3", "#aa522e", "#a99077"], "Draw her long red hair, a yellow scarf and a white dress with a purple apron. She sings Epona's Song!"],
   ["epona", "char", "1/1b", "Epona_Model_2", 1, "Epona", "Link's loyal horse", "horse", 3, ["#8a3a1e", "#f1e7d6", "#4f7a3a", "#6d8fb3"], "Draw Epona rearing up on her back legs with Link riding her. Give her a white mane, white socks and a long flowing tail."],
-  ["dekutree", "char", "1/1d", "Great_Deku_Tree_Promotional_Screenshot_2", 2, "Great Deku Tree", "Guardian of the forest", "dekustory", 2, ["#4f5b3a", "#8a8a6a", "#c8c4a0", "#2e3324"], "Draw a giant tree trunk with a wise face in the bark: bushy eyebrows, a big nose and a moustache of branches."],
+  ["dekutree", "char", "1/1d", "Great_Deku_Tree_Promotional_Screenshot_2", 1, "Great Deku Tree", "Guardian of the forest", "dekustory", 2, ["#4f5b3a", "#8a8a6a", "#c8c4a0", "#2e3324"], "Draw a giant tree trunk with a wise face in the bark: bushy eyebrows, a big nose and a moustache of branches."],
   ["mido", "char", "8/86", "Mido_Model", 1, "Mido", "Bossy leader of the Kokiri", "kokiri", 1, ["#2a3217", "#d5a971", "#4e6934", "#ebd4ad"], "Draw a Kokiri boy with spiky orange hair, a green outfit and his arms crossed in a grumpy pose."],
-  ["skullkid", "char", "d/dc", "Skull_Kid_Model", 1, "Skull Kid", "Lost Woods trickster", "lostwoods", 2, ["#302917", "#51512b", "#706f4d", "#b08b53"], "Draw a little straw hat, a dark face with glowing eyes and pointy shoes. He plays a flute in the woods."],
   ["maskman", "char", "2/2e", "Happy_Mask_Shopkeeper_Model", 1, "Happy Mask Salesman", "Owner of the mask shop", "maskshop", 2, ["#281a4e", "#74318b", "#4e3215", "#b54ec9"], "Draw a big smile with closed eyes, red hair and a huge backpack full of masks."],
-  ["dampe", "char", "8/86", "Damp%C3%A9_Model", 2, "Dampé", "Kakariko gravekeeper", "graveyard", 2, ["#2a170d", "#916e4e", "#af916f", "#6d5135"], "Draw a hunched little man with a big bald head, wild hair round the sides and a lantern in his hand."],
+  ["dampe", "char", "8/86", "Damp%C3%A9_Model", 1, "Dampé", "Kakariko gravekeeper", "graveyard", 2, ["#2a170d", "#916e4e", "#af916f", "#6d5135"], "Draw a hunched little man with a big bald head, wild hair round the sides and a lantern in his hand."],
   ["greatfairy", "char", "1/10", "Great_Fairy_Promotional_Screenshot", 1, "Great Fairy", "Gives Link magic powers", "fairy", 3, ["#f06aa3", "#e7c25a", "#8a3d2a", "#f5e1d3"], "Draw long flowing red hair, a big happy face and leafy vines on her arms and legs. She laughs a lot!"],
   ["zora", "char", "e/ee", "Zora_Model", 1, "Zora", "Fish people of Zora's Domain", "zora", 2, ["#b0ced0", "#71abae", "#4d7474", "#e8eeef"], "Draw a tall smooth body with a fish-tail head, fins on the arms and pale blue skin."],
   ["goron", "char", "c/c5", "Goron_Model", 2, "Goron", "Rock-eating mountain folk", "goron", 1, ["#ead46d", "#d4a938", "#904c11", "#af7628"], "Easy! A big round rocky body, small head, little eyes and a bellyband. They curl up into a rolling ball."],
   ["anju", "char", "8/8f", "Cucco_Lady_Render", 0, "Anju", "Kakariko's Cucco keeper", "kakariko", 2, ["#352218", "#476872", "#714e48", "#ebb587"], "Draw a girl with a headscarf and a long skirt. She's scared of birds but keeps lots of Cuccos!"],
   ["gerudo", "char", "7/7a", "Gerudo_Guard_Model", 0, "Gerudo Guard", "Guard of the Gerudo Fortress", "gerudo", 2, ["#2472a5", "#4e4a4e", "#652715"], "Draw a tall guard with a ponytail, a face veil, baggy trousers and a spear."],
-  ["bizscrub", "char", "b/bd", "Business_Scrub_Model", 1, "Business Scrub", "Deku Scrub shopkeeper", "scrubshop", 1, ["#d4c7b4", "#776851", "#574a33", "#b9a98f"], "Draw a little leafy creature with glowing eyes, a long tube mouth and a leaf hat on top."],
   ["fado", "char", "4/4a", "Fado_Model", 0, "Fado", "Kokiri girl", "kokiri", 1, ["#2e2e14", "#6d6b53", "#4f4e2f", "#8f8c6e"], "Draw a Kokiri girl with blonde hair in bunches, a green outfit and a little fairy friend."],
   ["beanseller", "char", "f/fb", "Bean_Seller_Model", 1, "Bean Seller", "Sells Magic Beans", "field", 1, ["#2d2e29", "#d0b48d", "#b28856", "#6e5130"], "Draw a round little man with a big moustache. He sells magic beans for 10 rupees!"],
   ["guard", "char", "c/cd", "Royal_Guard_Model", 1, "Castle Guard", "Guards Hyrule Castle", "castle", 2, ["#726e6d", "#91928c", "#534e4f", "#322e2e"], "Draw a soldier in a helmet and armour with the Hyrule crest, holding a long spear."],
   ["cucco", "char", "6/66", "Cucco_Render", 1, "Cucco", "Kakariko chicken", "kakariko", 1, ["#ededec", "#928775", "#b9b3a9", "#b14539"], "Easy! Draw a round white chicken with a red comb on its head. Never hit a Cucco!"],
-  ["gohma", "boss", "3/3d", "Gohma_Model", 2, "Queen Gohma", "Boss of Inside the Deku Tree", "boss", 2, ["#2e0d08", "#6f2a0f", "#af512d", "#d38e31"], "Draw a giant spider-bug with one huge eye in the middle of its head, long spiky legs and a green shell."],
-  ["kingdodongo", "boss", "d/d1", "King_Dodongo_Model", 2, "King Dodongo", "Boss of Dodongo's Cavern", "dino", 3, ["#2c0f0c", "#6d2f06", "#ad6f0a", "#d2aa17"], "Draw a huge dinosaur with a fat body, a big mouth full of teeth and spikes down its back."],
-  ["barinade", "boss", "b/b6", "Bioelectric_Anemone%2C_Barinade_Thumbnail", 1, "Barinade", "Boss of Jabu-Jabu's Belly", "boss", 3, ["#124c70", "#156fa8", "#4fb3d4", "#4d538f"], "Draw a big body hanging from the ceiling by tentacles, with jellyfish floating round it. Add sparks of electricity!"],
-  ["phantomganon", "boss", "c/c6", "Phantom_Ganon_Model", 1, "Phantom Ganon", "Boss of the Forest Temple", "boss", 3, ["#012b30", "#086f4a", "#0aae6f", "#14eaae"], "Draw a dark rider on a ghostly horse, with a cape and a spooky mask, holding a spear."],
-  ["volvagia", "boss", "7/78", "Volvagia_Model", 2, "Volvagia", "Boss of the Fire Temple", "volvagia", 3, ["#511210", "#8f2e2a", "#924bae", "#d66e2e"], "Draw a long flying dragon like a snake, with a fiery mane, sharp horns and a big jaw."],
-  ["morpha", "boss", "d/d7", "Morpha_Model", 1, "Morpha", "Boss of the Water Temple", "boss", 1, ["#2a3549", "#532d0a", "#53684f"], "Easy shape! A tall swirly tentacle of water with a little red ball inside it, like a jelly sweet."],
-  ["bongobongo", "boss", "0/0d", "Bongo_Bongo_Model", 2, "Bongo Bongo", "Boss of the Shadow Temple", "boss", 3, ["#0b272e", "#6f8957", "#d48ef6", "#710ad1"], "Draw two giant floating hands, then a spooky body with one big red eye in the middle."],
-  ["twinrova", "boss", "f/f1", "Twinrova_Model", 1, "Twinrova", "Boss of the Spirit Temple", "boss", 3, ["#291d14", "#324673", "#d0edf6", "#b04a15"], "Draw two old witches flying on broomsticks. One has fire hair, the other has ice hair."],
-  ["koume", "boss", "0/0e", "Koume_Model", 1, "Koume", "Twinrova's fire witch", "boss", 2, ["#39322f", "#916c4c", "#b08f6c"], "Draw an old witch with a big nose, a red jewel on her head and fiery magic in her hands."],
-  ["kotake", "boss", "f/ff", "Kotake_Model", 0, "Kotake", "Twinrova's ice witch", "boss", 2, ["#483a32", "#936d4c", "#cab9a6"], "Draw an old witch with a big nose, a blue jewel on her head and icy magic in her hands."],
-  ["ganondorf-boss", "boss", "3/34", "Ganondorf_Model", 2, "Ganondorf (battle)", "Great King of Evil", "ganondorf", 3, ["#08378b", "#0f2c31", "#4a0910", "#36694a"], "Draw him floating in the air with his cape flying out, glowing magic in his hands and a mean grin."],
-  ["ganon", "boss", "f/f2", "The_Final_Battle_Ganon", 1, "Ganon", "The Demon King, final boss", "ganon", 3, ["#2b2b2e", "#7a1f1f", "#6d6a60", "#b9a070"], "Draw a giant boar monster with tusks, horns and wild hair, holding two huge swords!"],
-  ["bigocto", "boss", "7/70", "Big_Octo_Model", 2, "Big Octo", "Mini-boss in Jabu-Jabu's Belly", "midboss", 2, ["#d5b0ca", "#b072ac", "#2c2a4f", "#8f8d72"], "Draw a giant round octopus with a tube mouth, little legs underneath and a spiky tail."],
-  ["darklink", "boss", "a/af", "Dark_Link_Model", 1, "Dark Link", "Link's shadow in the Water Temple", "midboss", 2, ["#070404", "#322c2b", "#534e4b", "#75706a"], "Draw Link with his sword and shield, but colour him all dark grey with bright red eyes."],
-  ["deadhand", "boss", "2/20", "Dead_Hand_Model", 1, "Dead Hand", "Mini-boss of the Bottom of the Well", "midboss", 2, ["#4b352d", "#90756c", "#70554b"], "Draw a pale creepy body with a little head and very long arms sticking out of the ground."],
-  ["ironknuckle", "boss", "3/34", "Iron_Knuckle_Model_2", 1, "Iron Knuckle", "Armoured axe knight", "midboss", 3, ["#2b1711", "#704e48", "#ab776d", "#d3b2ab"], "Draw a big knight in heavy armour with a horned helmet and a giant axe."],
-  ["dekubaba", "foe", "c/c5", "Deku_Baba_Model", 1, "Deku Baba", "Snapping plant", "battle", 1, ["#302a35", "#524953", "#892f2f"], "Draw a long bendy stalk with a big round head full of sharp teeth, and leaves at the bottom."],
+  ["koume", "char", "0/0e", "Koume_Model", 1, "Koume", "Twinrova's fire witch", "boss", 2, ["#39322f", "#916c4c", "#b08f6c"], "Draw an old witch with a big nose, a red jewel on her head and fiery magic in her hands."],
+  ["kotake", "char", "f/ff", "Kotake_Model", 0, "Kotake", "Twinrova's ice witch", "boss", 2, ["#483a32", "#936d4c", "#cab9a6"], "Draw an old witch with a big nose, a blue jewel on her head and icy magic in her hands."],
+  ["skullkid", "foe", "d/dc", "Skull_Kid_Model", 1, "Skull Kid", "Lost Woods trickster", "lostwoods", 2, ["#302917", "#51512b", "#706f4d", "#b08b53"], "Draw a little straw hat, a dark face with glowing eyes and pointy shoes. He plays a flute in the woods."],
   ["dekuscrub", "foe", "b/bd", "Deku_Scrub_Model", 2, "Deku Scrub", "Spits nuts from the grass", "battle", 1, ["#0f0e03", "#324e0f", "#527327", "#769247"], "Draw a small leafy body with glowing eyes and a long snout that shoots nuts."],
+  ["gohmalarva", "foe", "c/cb", "Gohma_Larva_Model", 2, "Gohma Larva", "Baby Gohma", "battle", 1, ["#2e1208", "#912913", "#b16f11", "#30ac6f"], "Draw a small round bug with one big eye and little legs."],
   ["madscrub", "foe", "8/83", "Mad_Scrub_Model", 2, "Mad Scrub", "Grumpy Deku Scrub", "battle", 1, ["#2b1504", "#b22f10", "#ce8f0b", "#d5704a"], "Like a Deku Scrub but grumpier! Leafy head, red glowing eyes and a long snout."],
-  ["skulltula", "foe", "5/54", "Skulltula_Model", 1, "Skulltula", "Hanging spider", "battle", 2, ["#342b2c", "#cbae92", "#6c4e33"], "Draw a big round spider body with a skull pattern on its back and eight spiky legs."],
-  ["goldskulltula", "foe", "f/f3", "Gold_Skulltula_Model", 1, "Gold Skulltula", "Gives a token when beaten", "battle", 2, ["#372d2c", "#d9caaa", "#695646"], "A small golden spider with a skull pattern. Collect 100 of them!"],
-  ["skullwalltula", "foe", "8/8f", "Skullwalltula_Model", 1, "Skullwalltula", "Spider that climbs walls", "battle", 2, ["#493830", "#dac9a9", "#b09170"], "A flat spider with a skull on its back, crawling up a wall."],
-  ["keese", "foe", "5/5e", "Keese_Model", 2, "Keese", "Cave bat", "battle", 1, ["#34a7a9", "#2f504e", "#152d2f", "#71c3b3"], "Easy! A round body with big bat wings and a single big eye."],
+  ["dekubaba", "foe", "c/c5", "Deku_Baba_Model", 1, "Deku Baba", "Snapping plant", "battle", 1, ["#302a35", "#524953", "#892f2f"], "Draw a long bendy stalk with a big round head full of sharp teeth, and leaves at the bottom."],
+  ["floormaster", "foe", "0/0b", "Floormaster_Model", 2, "Floormaster", "Hand that splits into three", "battle", 1, ["#8e342f", "#33100e", "#cfb292", "#b46cb2"], "Draw a big green hand crawling along the floor."],
+  ["jo", "foe", "0/03", "Jo_Model", 1, "Jo, Second Born", "Poe Sister of the Forest Temple", "forest", 2, ["#702e26", "#b14f2e", "#ccaf94", "#2d1414"], "Draw a floating ghost in a hooded cloak with a glowing lantern. Jo's colour is red."],
+  ["beth", "foe", "5/52", "Beth_Model", 2, "Beth, Third Born", "Poe Sister of the Forest Temple", "forest", 2, ["#324d90", "#2f2f53", "#88746d", "#c8b7ab"], "A ghost with a lantern and sleepy eyes. Beth's colour is blue."],
+  ["amy", "foe", "9/90", "Amy_Model", 1, "Amy, Fourth Born", "Poe Sister of the Forest Temple", "forest", 2, ["#2d6e28", "#54ac2d", "#b6b08d", "#182e15"], "A ghost with big round eyes and a lantern. Amy's colour is green."],
+  ["wallmaster", "foe", "4/4b", "Wallmaster_Model", 2, "Wallmaster", "Giant grabbing hand", "battle", 1, ["#4c544c", "#2e352c", "#ceb390", "#b1926f"], "Draw a giant hand with long fingers dropping from the ceiling. Watch its shadow!"],
   ["firekeese", "foe", "a/a3", "Fire_Keese_Model", 2, "Fire Keese", "Flaming bat", "battle", 1, ["#fe9012", "#d16f2e", "#0a0c0a", "#ffca34"], "A bat with wings made of fire. Use red, orange and yellow."],
-  ["icekeese", "foe", "f/fc", "Ice_Keese_Model", 1, "Ice Keese", "Freezing bat", "battle", 1, ["#312c2f", "#504a4d", "#6e686e"], "A bat covered in icy blue crystals."],
-  ["octorok", "foe", "7/7d", "Octorok_Model", 1, "Octorok", "Rock-spitting octopus", "fieldbattle", 1, ["#120810", "#4b142e", "#8b2b54", "#ab4984"], "Draw a round head with a tube mouth sticking out of the water. It spits rocks!"],
-  ["stalchild", "foe", "b/b0", "Stalchild_Model", 2, "Stalchild", "Skeleton of Hyrule Field at night", "fieldbattle", 2, ["#50524d", "#2f1709", "#dad2c7", "#b3a795"], "Draw a little skeleton with a big round skull and bony arms rising from the ground."],
-  ["stalfos", "foe", "1/12", "Stalfos_Model", 2, "Stalfos", "Sword-swinging skeleton", "battle", 3, ["#302e2c", "#514f4d", "#72706a", "#d5d2cb"], "Draw a tall skeleton with a sword and shield, and a horned helmet."],
-  ["lizalfos", "foe", "0/01", "Lizalfos_Model", 2, "Lizalfos", "Lizard warrior", "battle", 3, ["#0f120b", "#322c2c", "#726e27", "#524b4b"], "Draw a green lizard standing on two legs with a sword, a shield and a long tail."],
-  ["dinolfos", "foe", "7/7c", "Dinolfos_Model", 2, "Dinolfos", "Big blue lizard warrior", "battle", 3, ["#2a2f29", "#54514b", "#6e926e", "#90b38c"], "Like a Lizalfos but bigger and blue-grey, with a curved sword."],
-  ["dodongo", "foe", "b/b5", "Dodongo_Model", 2, "Dodongo", "Fire-breathing lizard", "battle", 2, ["#6a5037", "#8c6f52", "#c7b396"], "Draw a fat lizard on four legs with a long snout. It breathes fire!"],
   ["babydodongo", "foe", "1/14", "Baby_Dodongo_Model", 2, "Baby Dodongo", "Burrowing baby lizard", "battle", 1, ["#30522a", "#2c100a", "#708a4c", "#693156"], "A long wiggly body with a big mouth. It explodes like a bomb!"],
+  ["torchslug", "foe", "b/bb", "OoT3D_Torch_Slug_Model", 0, "Torch Slug", "Slug with a fire on its back", "battle", 1, ["#6b2f06", "#fef908", "#935226", "#f1900e"], "Draw a fat slug with a big flame burning on its back."],
   ["armos", "foe", "6/6e", "Armos_Model", 1, "Armos", "Statue that comes alive", "battle", 2, ["#4b3628", "#936a4c", "#b58d6b", "#19130f"], "Draw a stone statue holding a shield. Add an angry face!"],
   ["beamos", "foe", "7/71", "Beamos_Model", 1, "Beamos", "Laser-shooting statue", "battle", 2, ["#f5f3cf", "#cdcb71", "#ac9330", "#52524c"], "Draw a tall stone pillar with one big eye on top that spins round."],
-  ["likelike", "foe", "c/ce", "Like_Like_Model", 2, "Like Like", "Eats your shield!", "battle", 1, ["#502a0c", "#6c4c37", "#af8e72", "#8f6d52"], "Easy! Draw a big squishy tube like a stack of rings with a wide mouth at the top."],
-  ["redead", "foe", "1/1a", "ReDead_Model", 1, "ReDead", "Spooky frozen zombie", "battle", 2, ["#32271a", "#52514a", "#6f716b", "#b3502c"], "Draw a tall bony body with a blank mask-like face. Very spooky!"],
-  ["gibdo", "foe", "b/bf", "Gibdo_Model", 2, "Gibdo", "Mummy of the Shadow Temple", "battle", 2, ["#4b3828", "#8d6f55", "#b29788", "#1d1512"], "Draw a body wrapped in bandages all over, with arms sticking out."],
-  ["wallmaster", "foe", "4/4b", "Wallmaster_Model", 2, "Wallmaster", "Giant grabbing hand", "battle", 1, ["#4c544c", "#2e352c", "#ceb390", "#b1926f"], "Draw a giant hand with long fingers dropping from the ceiling. Watch its shadow!"],
-  ["floormaster", "foe", "0/0b", "Floormaster_Model", 2, "Floormaster", "Hand that splits into three", "battle", 1, ["#8e342f", "#33100e", "#cfb292", "#b46cb2"], "Draw a big green hand crawling along the floor."],
-  ["poe", "foe", "c/ca", "Poe_Model", 2, "Poe", "Lantern-carrying ghost", "fieldbattle", 2, ["#38286d", "#6c5392", "#896f6e"], "Draw a floaty ghost in a hooded cloak with glowing eyes and a lantern."],
-  ["bigpoe", "foe", "d/d7", "Big_Poe_Model", 0, "Big Poe", "Ghost of Hyrule Field", "fieldbattle", 2, ["#2a2c70", "#6d53ac", "#b073af", "#131937"], "A big floaty ghost with a lantern. Catch them in a bottle!"],
+  ["redbubble", "foe", "a/a2", "OoT3D_Red_Bubble_Model", 0, "Red Bubble", "Flaming skull from the lava", "battle", 1, ["#d7d608", "#c93008", "#f6900a", "#8f1202"], "Draw a skull with little bat wings and red fire all around it."],
   ["redtektite", "foe", "d/d0", "Red_Tektite_Model", 0, "Red Tektite", "Jumping spider-bug", "fieldbattle", 1, ["#4c312d", "#6d534e", "#8c716c", "#d6ab91"], "Draw a round body with one eye and four long jumpy legs. Colour it red."],
-  ["bluetektite", "foe", "8/89", "Blue_Tektite_Model", 2, "Blue Tektite", "Jumping water bug", "battle", 1, ["#c6b298", "#6e5334", "#a99277"], "Like the red one, but blue, and it can jump on water."],
-  ["leever", "foe", "c/cb", "Leever_Model", 0, "Leever", "Spinning desert plant", "fieldbattle", 1, ["#d1bb90", "#8d9250", "#b6e6a8", "#95c96e"], "Draw a spiky plant shape that pops up out of the sand and spins."],
-  ["peahat", "foe", "d/d8", "Peahat_Model", 1, "Peahat", "Flying plant with spinning leaves", "fieldbattle", 2, ["#727349", "#8facae", "#4c5330", "#a7cbd3"], "Draw a round body with roots hanging down and spinning blades on top like a helicopter."],
-  ["moblin", "foe", "c/c4", "Moblin_Model", 2, "Moblin", "Spear-throwing brute", "battle", 2, ["#31312a", "#4e514d", "#6e716d", "#b2b1ad"], "Draw a big pig-like face, a chunky body and a long spear."],
-  ["greatmoblin", "foe", "4/42", "Great_Moblin_Model", 2, "Club Moblin", "Giant club-smashing Moblin", "battle", 3, ["#151619", "#55472a", "#887232", "#aa9549"], "Draw an even bigger Moblin with a huge club to smash the ground."],
-  ["wolfos", "foe", "4/46", "Wolfos_Model", 1, "Wolfos", "Wolf monster", "battle", 2, ["#6d766e", "#2e2f2d", "#d4d5c9", "#8e968e"], "Draw a wolf standing on two legs with sharp claws and a bushy tail."],
-  ["whitewolfos", "foe", "9/99", "White_Wolfos_Model", 1, "White Wolfos", "Ice wolf monster", "battle", 2, ["#d6d5ce", "#6e736d", "#8f948d", "#b2b5ad"], "A Wolfos with white and pale blue fur."],
-  ["freezard", "foe", "4/49", "Freezard_Model", 1, "Freezard", "Ice monster that blows cold", "battle", 1, ["#75adae", "#568d90", "#add2d2", "#345251"], "Draw a big chunk of ice with a face that blows freezing breath."],
+  ["dodongo", "foe", "b/b5", "Dodongo_Model", 1, "Dodongo", "Fire-breathing lizard", "battle", 2, ["#6a5037", "#8c6f52", "#c7b396"], "Draw a fat lizard on four legs with a long snout. It breathes fire!"],
+  ["flyingtile", "foe", "2/2b", "OoT3D_Flying_Tile_Model", 0, "Flying Tile", "Floor tile that flies at you", "battle", 1, ["#522708", "#754c27", "#a67631", "#d8aa48"], "Super easy! A flat square stone tile floating in the air."],
+  ["falsedoor", "foe", "4/4e", "False_Door_Model", 1, "False Door (Fire Temple)", "A monster pretending to be a door", "battle", 1, ["#746c6a", "#524e4d", "#918b8a", "#b0abaa"], "Draw a tall stone door with patterns carved into it. Is it really a door?"],
+  ["tailpasaran", "foe", "e/e1", "Tailpasaran_Model", 2, "Tailpasaran", "Electric eel-worm", "battle", 2, ["#4f0805", "#90aeb2", "#6f8e93", "#cbd2d5"], "Draw a long wiggly worm with a glowing tip on its tail."],
+  ["shabom", "foe", "7/7e", "Shabom_Model", 2, "Shabom", "Floating bubble", "battle", 1, ["#6e5371", "#b4b3c8", "#928fac", "#f6f3f3"], "Easy! A shiny round bubble. Add a white shine spot."],
   ["bari", "foe", "3/36", "Bari_Model", 2, "Bari", "Electric jellyfish", "battle", 1, ["#504e8f", "#778fcb", "#2f2b52", "#c870b5"], "Draw a jellyfish dome with dangly tentacles and little sparks."],
   ["biri", "foe", "6/6e", "Biri_Model", 2, "Biri", "Little electric jellyfish", "battle", 1, ["#6d91ae", "#4e556c", "#0d334d", "#eef5fb"], "A small jellyfish with a dome and wavy tentacles."],
-  ["shabom", "foe", "7/7e", "Shabom_Model", 2, "Shabom", "Floating bubble", "battle", 1, ["#6e5371", "#b4b3c8", "#928fac", "#f6f3f3"], "Easy! A shiny round bubble. Add a white shine spot."],
   ["stinger", "foe", "0/07", "Stinger_Model", 2, "Stinger", "Flying stingray", "battle", 1, ["#6e8d93", "#8fb1ad", "#506a74", "#2c3550"], "Draw a flat diamond stingray with a long tail."],
+  ["icekeese", "foe", "f/fc", "Ice_Keese_Model", 1, "Ice Keese", "Freezing bat", "battle", 1, ["#312c2f", "#504a4d", "#6e686e"], "A bat covered in icy blue crystals."],
   ["shellblade", "foe", "b/b9", "Shell_Blade_Model", 1, "Shell Blade", "Snapping clam", "battle", 1, ["#4e3329", "#ce502f", "#932514"], "Draw a big clam shell with a tongue-like tummy inside."],
-  ["tailpasaran", "foe", "e/e1", "Tailpasaran_Model", 2, "Tailpasaran", "Electric eel-worm", "battle", 2, ["#4f0805", "#90aeb2", "#6f8e93", "#cbd2d5"], "Draw a long wiggly worm with a glowing tip on its tail."],
-  ["anubis", "foe", "8/88", "Anubis_Model", 1, "Anubis", "Floating mummy of the Spirit Temple", "battle", 2, ["#724f2f", "#b38857", "#372716", "#d0b18b"], "Draw a tall figure wrapped in robes with a jackal-like face, floating above the floor."],
+  ["bluetektite", "foe", "8/89", "Blue_Tektite_Model", 2, "Blue Tektite", "Jumping water bug", "battle", 1, ["#c6b298", "#6e5334", "#a99277"], "Like the red one, but blue, and it can jump on water."],
+  ["freezard", "foe", "4/49", "Freezard_Model", 1, "Freezard", "Ice monster that blows cold", "battle", 1, ["#75adae", "#568d90", "#add2d2", "#345251"], "Draw a big chunk of ice with a face that blows freezing breath."],
+  ["spike", "foe", "e/e0", "Spike_Model", 1, "Spike", "Rolling spiky ball", "battle", 1, ["#6b574d", "#c7b396", "#a89076", "#302827"], "Draw a round ball covered in long sharp spikes."],
+  ["octorok", "foe", "7/7d", "Octorok_Model", 1, "Octorok", "Rock-spitting octopus", "fieldbattle", 1, ["#120810", "#4b142e", "#8b2b54", "#ab4984"], "Draw a round head with a tube mouth sticking out of the water. It spits rocks!"],
+  ["flyingpot", "foe", "3/3a", "Flying_Pot_Model_2", 0, "Flying Pot", "A pot that flies at you", "battle", 1, ["#324e50", "#4f3018", "#835b35", "#6b7270"], "Easy! Draw a round clay pot with a pattern, flying through the air."],
   ["guay", "foe", "7/79", "Guay_Model", 0, "Guay", "Pesky crow", "fieldbattle", 1, ["#706f32", "#969167", "#b5a88c", "#902e74"], "Draw a black crow with spread wings and a sharp beak."],
-  ["bluebubble", "foe", "a/a3", "Blue_Bubble_Model", 1, "Blue Bubble", "Flaming skull", "battle", 1, ["#2d282c", "#544b4b", "#333689", "#d7c7cc"], "Draw a skull with bat wings and blue fire around it."],
   ["greenbubble", "foe", "0/03", "Green_Bubble_Model", 1, "Green Bubble", "Green-flamed skull", "battle", 1, ["#2e4d15", "#c7b196", "#aa9272"], "A skull with green fire swirling round it."],
-  ["gohmalarva", "foe", "c/cb", "Gohma_Larva_Model", 2, "Gohma Larva", "Baby Gohma", "battle", 1, ["#2e1208", "#912913", "#b16f11", "#30ac6f"], "Draw a small round bug with one big eye and little legs."],
+  ["leever", "foe", "c/cb", "Leever_Model", 0, "Leever", "Spinning desert plant", "fieldbattle", 1, ["#d1bb90", "#8d9250", "#b6e6a8", "#95c96e"], "Draw a spiky plant shape that pops up out of the sand and spins."],
+  ["whitebubble", "foe", "f/fe", "OoT3D_White_Bubble_Model", 1, "White Bubble", "Spinning skull of the Spirit Temple", "battle", 1, ["#ececd1", "#afb093", "#070805", "#8e8f72"], "Draw a white skull with green eyes and little wings."],
+  ["likelike", "foe", "c/ce", "Like_Like_Model", 2, "Like Like", "Eats your shield!", "battle", 1, ["#502a0c", "#6c4c37", "#af8e72", "#8f6d52"], "Easy! Draw a big squishy tube like a stack of rings with a wide mouth at the top."],
+  ["anubis", "foe", "8/88", "Anubis_Model", 1, "Anubis", "Floating mummy of the Spirit Temple", "battle", 2, ["#724f2f", "#b38857", "#372716", "#d0b18b"], "Draw a tall figure wrapped in robes with a jackal-like face, floating above the floor."],
+  ["falsedoor2", "foe", "4/4e", "False_Door_Model", 1, "False Door (Spirit Temple)", "It wiggles when it gets impatient", "battle", 1, ["#746c6a", "#524e4d", "#918b8a", "#b0abaa"], "Draw a stone door, then give it a sneaky look!"],
+  ["bigleever", "foe", "c/cb", "Leever_Model", 0, "Leever Leader", "Summons a gang of Leevers", "fieldbattle", 1, ["#d1bb90", "#8d9250", "#b6e6a8", "#95c96e"], "Draw a spiky spinning plant, then lots of little ones around it."],
+  ["redead", "foe", "1/1a", "ReDead_Model", 1, "ReDead", "Spooky frozen zombie", "battle", 2, ["#32271a", "#52514a", "#6f716b", "#b3502c"], "Draw a tall bony body with a blank mask-like face. Very spooky!"],
+  ["keese", "foe", "5/5e", "Keese_Model", 2, "Keese", "Cave bat", "battle", 1, ["#34a7a9", "#2f504e", "#152d2f", "#71c3b3"], "Easy! A round body with big bat wings and a single big eye."],
+  ["biggreenbubble", "foe", "f/fc", "Green_Bubble_Model_2", 0, "Big Green Bubble", "Lives at the bottom of the well", "battle", 1, ["#368c14", "#71ca16", "#685117", "#2c2d12"], "Draw a big skull with green fire swirling round it."],
+  ["bluebubble", "foe", "a/a3", "Blue_Bubble_Model", 1, "Blue Bubble", "Flaming skull", "battle", 1, ["#2d282c", "#544b4b", "#333689", "#d7c7cc"], "Draw a skull with bat wings and blue fire around it."],
+  ["gibdo", "foe", "b/bf", "Gibdo_Model", 2, "Gibdo", "Mummy of the Shadow Temple", "battle", 2, ["#4b3828", "#8d6f55", "#b29788", "#1d1512"], "Draw a body wrapped in bandages all over, with arms sticking out."],
+  ["sharp", "foe", "7/75", "OoT3D_Sharp_the_Elder_Model", 0, "Sharp the Elder", "Ghost composer of the graveyard", "graveyard", 2, ["#6e6756", "#dbc8af", "#704c16", "#302a14"], "Draw a little ghost in a hat holding a lantern, with a cross face."],
+  ["poe", "foe", "c/ca", "Poe_Model", 2, "Poe (Graveyard)", "Lantern-carrying ghost", "fieldbattle", 2, ["#38286d", "#6c5392", "#896f6e"], "Draw a floaty ghost in a hooded cloak with glowing eyes and a lantern."],
+  ["bigpoe", "foe", "d/d7", "Big_Poe_Model", 0, "Big Poe", "Ghost of Hyrule Field", "fieldbattle", 2, ["#2a2c70", "#6d53ac", "#b073af", "#131937"], "A big floaty ghost with a lantern. Catch them in a bottle!"],
+  ["fieldpoe", "foe", "e/e7", "Poe_Model_2", 0, "Poe (Hyrule Field)", "Ghost you can catch in a bottle", "fieldbattle", 2, ["#37296d", "#6b57a8", "#9689b6", "#19142c"], "Draw a floaty ghost in a cloak, carrying a lantern across the field."],
+  ["flat", "foe", "e/e4", "OoT3D_Flat_the_Younger_Model", 0, "Flat the Younger", "Ghost composer, Sharp's little brother", "graveyard", 2, ["#6a512e", "#c9904d", "#ae6f2f", "#312813"], "Draw a little ghost in a hat with a lantern and a sad face."],
+  ["peahatlarva", "foe", "6/67", "Peahat_Larva_Model", 1, "Peahat Larva", "Baby Peahat", "fieldbattle", 1, ["#687336", "#364d2a", "#8b906b", "#90544b"], "Draw a small round body with spinning leaves on top."],
+  ["skullwalltula", "foe", "8/8f", "Skullwalltula_Model", 1, "Skullwalltula", "Spider that climbs walls", "battle", 2, ["#493830", "#dac9a9", "#b09170"], "A flat spider with a skull on its back, crawling up a wall."],
+  ["skulltula", "foe", "5/54", "Skulltula_Model", 1, "Skulltula", "Hanging spider", "battle", 2, ["#342b2c", "#cbae92", "#6c4e33"], "Draw a big round spider body with a skull pattern on its back and eight spiky legs."],
+  ["goldskulltula", "foe", "f/f3", "Gold_Skulltula_Model", 1, "Gold Skulltula", "Gives a token when beaten", "battle", 2, ["#372d2c", "#d9caaa", "#695646"], "A small golden spider with a skull pattern. Collect 100 of them!"],
+  ["stalchild", "foe", "b/b0", "Stalchild_Model", 1, "Stalchild", "Skeleton of Hyrule Field at night", "fieldbattle", 2, ["#50524d", "#2f1709", "#dad2c7", "#b3a795"], "Draw a little skeleton with a big round skull and bony arms rising from the ground."],
+  ["peahat", "foe", "d/d8", "Peahat_Model", 1, "Peahat", "Flying plant with spinning leaves", "fieldbattle", 2, ["#727349", "#8facae", "#4c5330", "#a7cbd3"], "Draw a round body with roots hanging down and spinning blades on top like a helicopter."],
+  ["moblin", "foe", "c/c4", "Moblin_Model", 1, "Moblin", "Spear-throwing brute", "battle", 2, ["#31312a", "#4e514d", "#6e716d", "#b2b1ad"], "Draw a big pig-like face, a chunky body and a long spear."],
+  ["greatmoblin", "foe", "4/42", "Great_Moblin_Model", 2, "Club Moblin", "Giant club-smashing Moblin", "battle", 3, ["#151619", "#55472a", "#887232", "#aa9549"], "Draw an even bigger Moblin with a huge club to smash the ground."],
+  ["bizscrub", "foe", "b/bd", "Business_Scrub_Model", 1, "Business Scrub", "Deku Scrub shopkeeper", "scrubshop", 1, ["#d4c7b4", "#776851", "#574a33", "#b9a98f"], "Draw a little leafy creature with glowing eyes, a long tube mouth and a leaf hat on top."],
+  ["wolfos", "boss", "4/46", "Wolfos_Model", 1, "Wolfos", "Wolf monster", "midboss", 2, ["#6d766e", "#2e2f2d", "#d4d5c9", "#8e968e"], "Draw a wolf standing on two legs with sharp claws and a bushy tail."],
+  ["meg", "boss", "6/60", "Meg_Model", 1, "Meg, Firstborn", "Eldest Poe Sister, makes copies of herself", "midboss", 2, ["#5031aa", "#2d1870", "#512a31", "#110a2e"], "A purple ghost with a lantern. Draw three more around her as copies!"],
+  ["stalfos", "boss", "1/12", "Stalfos_Model", 2, "Stalfos", "Sword-swinging skeleton", "midboss", 3, ["#302e2c", "#514f4d", "#72706a", "#d5d2cb"], "Draw a tall skeleton with a sword and shield, and a horned helmet."],
+  ["gohma", "boss", "3/3d", "Gohma_Model", 1, "Queen Gohma", "Boss of Inside the Deku Tree", "boss", 2, ["#2e0d08", "#6f2a0f", "#af512d", "#d38e31"], "Draw a giant spider-bug with one huge eye in the middle of its head, long spiky legs and a green shell."],
+  ["phantomganon", "boss", "c/c6", "Phantom_Ganon_Model", 1, "Phantom Ganon", "Boss of the Forest Temple", "boss", 3, ["#012b30", "#086f4a", "#0aae6f", "#14eaae"], "Draw a dark rider on a ghostly horse, with a cape and a spooky mask, holding a spear."],
+  ["lizalfos", "boss", "0/01", "Lizalfos_Model", 1, "Lizalfos", "Lizard warrior", "midboss", 3, ["#0f120b", "#322c2c", "#726e27", "#524b4b"], "Draw a green lizard standing on two legs with a sword, a shield and a long tail."],
+  ["flaredancer", "boss", "1/12", "OoT3D_Flare_Dancer_Model", 1, "Flare Dancer", "Mini-boss of the Fire Temple", "midboss", 2, ["#ea7006", "#ae4e0b", "#6f2c05", "#310f02"], "Draw a little creature in the middle with a big dress made of fire spinning round it."],
+  ["dinolfos", "boss", "7/7c", "Dinolfos_Model", 1, "Dinolfos", "Big blue lizard warrior", "midboss", 3, ["#2a2f29", "#54514b", "#6e926e", "#90b38c"], "Like a Lizalfos but bigger and blue-grey, with a curved sword."],
+  ["kingdodongo", "boss", "d/d1", "King_Dodongo_Model", 2, "King Dodongo", "Boss of Dodongo's Cavern", "dino", 3, ["#2c0f0c", "#6d2f06", "#ad6f0a", "#d2aa17"], "Draw a huge dinosaur with a fat body, a big mouth full of teeth and spikes down its back."],
+  ["volvagia", "boss", "7/78", "Volvagia_Model", 2, "Volvagia", "Boss of the Fire Temple", "volvagia", 3, ["#511210", "#8f2e2a", "#924bae", "#d66e2e"], "Draw a long flying dragon like a snake, with a fiery mane, sharp horns and a big jaw."],
+  ["bigocto", "boss", "7/70", "Big_Octo_Model", 2, "Big Octo", "Mini-boss in Jabu-Jabu's Belly", "midboss", 2, ["#d5b0ca", "#b072ac", "#2c2a4f", "#8f8d72"], "Draw a giant round octopus with a tube mouth, little legs underneath and a spiky tail."],
+  ["darklink", "boss", "a/af", "Dark_Link_Model", 1, "Dark Link", "Link's shadow in the Water Temple", "midboss", 2, ["#070404", "#322c2b", "#534e4b", "#75706a"], "Draw Link with his sword and shield, but colour him all dark grey with bright red eyes."],
+  ["whitewolfos", "boss", "9/99", "White_Wolfos_Model", 1, "White Wolfos", "Ice wolf monster", "midboss", 2, ["#d6d5ce", "#6e736d", "#8f948d", "#b2b5ad"], "A Wolfos with white and pale blue fur."],
+  ["barinade", "boss", "b/b6", "Bioelectric_Anemone%2C_Barinade_Thumbnail", 1, "Barinade", "Boss of Jabu-Jabu's Belly", "boss", 3, ["#124c70", "#156fa8", "#4fb3d4", "#4d538f"], "Draw a big body hanging from the ceiling by tentacles, with jellyfish floating round it. Add sparks of electricity!"],
+  ["morpha", "boss", "d/d7", "Morpha_Model", 1, "Morpha", "Boss of the Water Temple", "boss", 1, ["#2a3549", "#532d0a", "#53684f"], "Easy shape! A tall swirly tentacle of water with a little red ball inside it, like a jelly sweet."],
+  ["gerudothief", "boss", "d/d5", "OoT3D_Gerudo_Thief_Model", 1, "Gerudo Thief", "Fortress guard with two swords", "gerudo", 2, ["#891408", "#fbf8fc", "#332e35", "#300301"], "Draw a tall warrior with a ponytail, a face veil and two curved swords."],
+  ["ironknuckle", "boss", "3/34", "Iron_Knuckle_Model_2", 1, "Iron Knuckle", "Armoured axe knight", "midboss", 3, ["#2b1711", "#704e48", "#ab776d", "#d3b2ab"], "Draw a big knight in heavy armour with a horned helmet and a giant axe."],
+  ["ironknuckle2", "boss", "3/34", "Iron_Knuckle_Model_2", 1, "Iron Knuckle (Nabooru)", "Nabooru under an evil spell", "midboss", 3, ["#704e48", "#ab776d", "#d3b2ab", "#2b1711"], "A big armoured knight with a giant axe. Nabooru is trapped inside!"],
+  ["twinrova", "boss", "f/f1", "Twinrova_Model", 1, "Twinrova", "Boss of the Spirit Temple", "boss", 3, ["#291d14", "#324673", "#d0edf6", "#b04a15"], "Draw two old witches flying on broomsticks. One has fire hair, the other has ice hair."],
+  ["stalfos2", "boss", "1/12", "Stalfos_Model", 2, "Stalfos (armoured)", "Skeleton swordmaster", "midboss", 3, ["#302e2c", "#514f4d", "#72706a", "#d5d2cb"], "A tall skeleton with a sword, shield and armour."],
+  ["deadhand", "boss", "2/20", "Dead_Hand_Model", 1, "Dead Hand", "Mini-boss of the Bottom of the Well", "midboss", 2, ["#4b352d", "#90756c", "#70554b"], "Draw a pale creepy body with a little head and very long arms sticking out of the ground."],
+  ["bongobongo", "boss", "9/94", "OoT3D_Bongo_Bongo_Model", 2, "Bongo Bongo", "Boss of the Shadow Temple", "boss", 3, ["#4e6d71", "#304b33", "#530218", "#15132d"], "Draw two giant floating hands, then a spooky body with one big red eye in the middle."],
+  ["ironknuckle3", "boss", "3/34", "Iron_Knuckle_Model_2", 1, "Iron Knuckle (Ganon's Castle)", "Smashes pillars in one blow", "midboss", 3, ["#704e48", "#ab776d", "#d3b2ab", "#2b1711"], "Draw heavy armour, a horned helmet and an enormous axe."],
+  ["ganondorf", "boss", "5/5e", "Ganondorf_Render", 2, "Ganondorf", "Great King of Evil", "ganondorf", 3, ["#342d2b", "#534d4b", "#150e0c", "#726e6e"], "Draw a giant man with red hair, a jewel on his forehead, dark armour and a long cape. Make him look mean!"],
+  ["ganon", "boss", "f/f2", "The_Final_Battle_Ganon", 1, "Ganon", "The Demon King, final boss", "ganon", 3, ["#2b2b2e", "#7a1f1f", "#6d6a60", "#b9a070"], "Draw a giant boar monster with tusks, horns and wild hair, holding two huge swords!"],
   ["kokirisword", "item", "2/2f", "Kokiri_Sword_Render", 0, "Kokiri Sword", "Young Link's first sword", "kokiri", 1, ["#6d5035", "#b5b2aa", "#97938a", "#d4d2cc"], "Draw a short straight blade, a little crossguard and a blue handle."],
   ["mastersword", "item", "4/46", "Master_Sword_Render", 1, "Master Sword", "The legendary blade of evil's bane", "tot", 2, ["#737b88", "#e8f3fd", "#9099a8", "#2a2e6e"], "Draw a long straight blade, a purple guard shaped like wings, and the Triforce mark on the blade."],
+  ["biggoronsword", "item", "2/21", "Biggoron_Sword_Icon", 1, "Biggoron's Sword", "The giant two-handed sword", "goron", 2, ["#e5e6e6", "#b5b4b0", "#7a7669", "#97948b"], "Draw a really long straight blade with a small crossguard and a long handle."],
   ["dekushield", "item", "0/0c", "Deku_Shield_Render", 1, "Deku Shield", "Wooden shield", "shop", 1, ["#6d532f", "#2b1808", "#cfb48d", "#b2946a"], "Easy! Draw a round wooden shield with a red spiral in the middle."],
   ["hylianshield", "item", "7/72", "Hylian_Shield_Render", 0, "Hylian Shield", "Big metal shield", "shop", 2, ["#2a2d71", "#3b2f24", "#a72710", "#4b4f90"], "Draw a tall blue shield with a red bird and the gold Triforce on top."],
   ["mirrorshield", "item", "c/c2", "Mirror_Shield_Icon", 0, "Mirror Shield", "Reflects light", "spirit", 2, ["#c9cdd4", "#b8322a", "#7c8088", "#e6c25a"], "Draw a shiny silver shield with a red face design on it."],
@@ -1032,16 +1067,24 @@ var OOT_ROSTER_SRC = [
   ["emerald", "item", "c/c8", "Kokiri_Emerald_Render", 1, "Kokiri's Emerald", "Spiritual Stone of the Forest", "kokiri", 2, ["#916a34", "#92ad14", "#fdfef9", "#d2aa55"], "Draw a green gem held in a gold frame with a curvy pattern."],
   ["ruby", "item", "7/76", "Goron_Ruby_Render", 1, "Goron's Ruby", "Spiritual Stone of Fire", "goron", 2, ["#93682f", "#8d030f", "#523211", "#ca934d"], "Draw a red gem held in a gold frame."],
   ["sapphire", "item", "e/ef", "Zora_Sapphire_Render", 1, "Zora's Sapphire", "Spiritual Stone of Water", "zora", 2, ["#263a72", "#aa7431", "#734618", "#aef4fd"], "Draw a blue gem held in a gold frame."],
+  ["forestmedallion", "item", "7/76", "OoT3D_Forest_Medallion_Model", 1, "Forest Medallion", "Given by the Sage of Forest", "forest", 1, ["#2d8701", "#71cc0d", "#0d2f00"], "Draw a green round medallion with a swirl of three leaves."],
+  ["firemedallion", "item", "5/51", "OoT3D_Fire_Medallion_Model", 1, "Fire Medallion", "Given by the Sage of Fire", "fire", 1, ["#b11213", "#cd1d4a", "#520c0f"], "Draw a red round medallion with a flame shape in the middle."],
+  ["watermedallion", "item", "4/40", "OoT3D_Water_Medallion_Model", 1, "Water Medallion", "Given by the Sage of Water", "water", 1, ["#124dd0", "#178dfe", "#072f6d"], "Draw a blue round medallion with a water drop shape."],
+  ["spiritmedallion", "item", "4/42", "OoT3D_Spirit_Medallion_Model", 1, "Spirit Medallion", "Given by the Sage of Spirit", "spirit", 1, ["#cc6f01", "#f99722", "#924b01", "#562700"], "Draw an orange round medallion with a sun-like pattern."],
+  ["shadowmedallion", "item", "e/e2", "OoT3D_Shadow_Medallion_Model", 1, "Shadow Medallion", "Given by the Sage of Shadow", "shadow", 1, ["#5516a5", "#8912cc", "#320551", "#d26b88"], "Draw a purple round medallion with an eye-like pattern."],
+  ["lightmedallion", "item", "b/bd", "OoT3D_Light_Medallion_Model", 1, "Light Medallion", "Given by the Sage of Light", "sages", 1, ["#cab100", "#f8e30c", "#8e7300", "#513600"], "Draw a golden round medallion with a shining pattern."],
   ["heart", "item", "7/78", "Heart_Container_Render", 1, "Heart Container", "Adds a whole new heart", "fairy", 1, ["#f54d51", "#53a78f", "#2b6c57", "#fefcfc"], "Easy! Draw a big red heart with a shiny white shine."],
   ["pieceofheart", "item", "4/45", "Piece_of_Heart_Model", 0, "Piece of Heart", "Collect four for a new heart", "minigame", 1, ["#2a2816", "#8c7651", "#6ccdb7", "#4c4a35"], "Draw one quarter of a heart."],
   ["rupee", "item", "b/bc", "Green_Rupee_Model", 0, "Green Rupee", "Worth 1 rupee", "market", 1, ["#1ccf1a", "#32902c", "#bcd3c8", "#72c88c"], "Easy! A long six-sided gem. Colour it green with a shine."],
-  ["triforce", "item", "1/1e", "Triforce_Model", 0, "Triforce", "The golden power of the goddesses", "sages", 1, ["#f6efd0", "#ebd892", "#e9c84a"], "Draw three golden triangles stacked to make one big triangle."],
+  ["triforce", "item", "9/91", "OoT3D_Triforce_Model", 1, "Triforce", "The golden power of the goddesses", "sages", 1, ["#d3d22d", "#aaa81b", "#847e02", "#342900"], "Draw three golden triangles stacked to make one big triangle."],
   ["dinsfire", "item", "9/99", "Din%27s_Fire_Model", 0, "Din's Fire", "Fire magic from a Great Fairy", "fairy", 2, ["#c99050", "#b44f32", "#e6d78f", "#794916"], "Draw a red jewel with fire swirling around it."],
   ["bottle", "item", "e/e7", "Empty_Bottle_Model", 0, "Bottle", "Holds potions, fairies and bugs", "potion", 1, ["#d3d1ca", "#6f704f", "#8e908e", "#b1b3ac"], "Draw a glass bottle with a cork. Put something fun inside!"],
   ["fairy", "item", "8/88", "Fairy_Model", 0, "Fairy", "Heals Link when he runs out of hearts", "fairy", 1, ["#fcebfa", "#766969", "#70b5cd", "#50374d"], "Draw a little glowing light with wings."],
   ["smallkey", "item", "b/b8", "Small_Key_Model", 0, "Small Key", "Opens one locked door", "dungeon", 1, ["#33272c", "#534947", "#a99790", "#8a7671"], "Easy! A key with a round top and teeth at the bottom."],
+  ["bosskey", "item", "3/32", "Boss_Key_Icon", 0, "Boss Key", "Opens the boss door", "dungeon", 2, ["#d0b052", "#895814", "#b38b32", "#e8d68b"], "Draw a big golden key with a fancy curly top and a red jewel."],
   ["compass", "item", "a/a5", "Compass_Model", 0, "Compass", "Shows where the treasure is", "dungeon", 1, ["#ae9073", "#6a5671", "#908ab2", "#503c4a"], "Draw a round compass with a needle pointing north."],
   ["chest", "item", "c/cf", "Treasure_Chest_Model", 0, "Treasure Chest", "Da-na-na-naaa!", "minigame", 2, ["#2a190c", "#af7135", "#6d330f", "#6a5646"], "Draw a box with a curved lid, metal corners and a lock."],
+  ["bosskeychest", "item", "5/5f", "OoT3D_Boss_Key_Chest_Model", 0, "Boss Key Chest", "Big blue and gold treasure chest", "minigame", 2, ["#2b4fa8", "#d6b04a", "#7a2a6b", "#f2e7c8"], "Draw a big box with a rounded lid. Colour it blue with gold swirls and a jewel."],
   ["token", "item", "6/69", "Token_Model", 1, "Gold Skulltula Token", "Proof you beat a Gold Skulltula", "kakariko", 1, ["#35270d", "#ae9547", "#6b5218", "#cab667"], "Draw a gold token with a skull shape on it."],
   ["magicjar", "item", "6/6c", "Magic_Jar_Model", 0, "Magic Jar", "Refills your magic", "fairy", 1, ["#2a700e", "#6f2904", "#a9562b"], "Draw a small green jar with a cork."],
   ["deku", "dungeon", "0/00", "Inside_the_Deku_Tree", 2, "Inside the Deku Tree", "The first dungeon", "decutree", 2, ["#524a33", "#726851", "#918873"], "Draw a huge hollow tree room with roots, webs and a big hole in the floor."],
@@ -1058,10 +1101,10 @@ var OOT_ROSTER_SRC = [
   ["templeoftime", "dungeon", "c/cc", "Temple_of_Time", 2, "Temple of Time", "Home of the Master Sword", "tot", 2, ["#29392d", "#73706e", "#4d5451", "#4ea9c5"], "Draw a tall white stone hall with a coloured window and a sword in a pedestal."]
 ];
 var ZW = "https://cdn.wikimg.net/en/zeldawiki/images/";
-function zwUrl(d, f, w) { var n = "OoTNS2_" + f + ".png"; return w ? ZW + "thumb/" + d + "/" + n + "/" + w + "px-" + n : ZW + d + "/" + n; }
+function zwUrl(d, f, w) { var n = (/^OoT3D_/.test(f) ? f : "OoTNS2_" + f) + ".png"; return w ? ZW + "thumb/" + d + "/" + n + "/" + w + "px-" + n : ZW + d + "/" + n; }
 var OOT_ROSTER = OOT_ROSTER_SRC.map(function (r) {
   return { id: "oot-" + r[0], cat: r[1], name: r[5], role: r[6], music: r[7], diff: r[8], colors: r[9], tip: r[10],
-    img: zwUrl(r[2], r[3], r[4] ? 480 : 0), imgBig: r[4] === 2 ? zwUrl(r[2], r[3], 960) : r[4] === 1 ? zwUrl(r[2], r[3], 0) : null, photo: r[1] === "dungeon", crop: null };
+    img: zwUrl(r[2], r[3], r[4] ? 480 : 0), imgBig: r[4] === 2 ? zwUrl(r[2], r[3], 960) : r[4] === 1 ? zwUrl(r[2], r[3], 0) : null, photo: r[1] === "dungeon", orig: zwUrl(r[2], r[3], 0), crop: null };
 });
 var OOT_CATS = {
   char:    { label: "Character", cls: "char" },
@@ -1078,6 +1121,7 @@ var GAMES = {
     tabs: [["party", "sword", "Heroes"], ["side", "crown", "Friends & Rivals"], ["enemy", "claw", "Monsters"], ["summon", "gem", "Eidolons"]],
     sections: [{ title: "Characters", sub: "Heroes, friends and villains", cats: ["party", "side"] }, { title: "Monsters & Eidolons", sub: "Bosses, beasts and summons", cats: ["enemy", "summon"] }],
     heroes: ["zidane", "vivi", "garnet", "steiner", "freya", "quina", "eiko", "amarant"], rankKey: "ffix9_rankings_v1", rankTitle: "My Favourite Heroes",
+    rankLists: [{ key: "chars", label: "Heroes", title: "My Favourite Heroes" }],
     search: "Search Vivi, Bahamut...", empty: "Try another name, like Vivi, Chocobo, Kuja or Bahamut.",
     hint: "<b>Tap a picture</b> to draw it big, with a drawing grid, colour guide and that character's real music from the game.",
     footer: "Fan-made drawing practice page. Music streams from Square Enix's official YouTube uploads. Pictures come from the Final Fantasy Wiki. Final Fantasy IX &copy; Square Enix.",
@@ -1085,17 +1129,28 @@ var GAMES = {
   },
   oot: {
     id: "oot", name: "Ocarina of Time", tracks: OOT_TRACKS, soundtrack: OOT_SOUNDTRACK, roster: OOT_ROSTER, cats: OOT_CATS,
-    tabs: [["char", "sword", "Characters"], ["boss", "crown", "Bosses"], ["foe", "claw", "Enemies"], ["item", "gem", "Items"], ["dungeon", "castle", "Dungeons"]],
-    sections: [{ title: "Characters", sub: "Link, Zelda, the Sages and friends", cats: ["char"] }, { title: "Bosses", sub: "Dungeon bosses and mini-bosses", cats: ["boss"] },
-      { title: "Enemies", sub: "Monsters from all over Hyrule", cats: ["foe"] }, { title: "Items", sub: "Swords, shields and treasures", cats: ["item"] }, { title: "Dungeons", sub: "Temples and caves", cats: ["dungeon"] }],
+    tabs: [["char", "sword", "Characters"], ["foe", "claw", "Enemies"], ["boss", "crown", "Bosses"], ["item", "gem", "Items"], ["dungeon", "castle", "Dungeons"]],
+    sections: [{ title: "Characters", sub: "Link, Zelda, the Sages and friends", cats: ["char"] },
+      { title: "Enemies", sub: "Hall of Fallen Foes: the round-stand statues, in hall order", cats: ["foe"] },
+      { title: "Bosses", sub: "Hall of Fallen Foes: the rematch statues", cats: ["boss"] }, { title: "Items", sub: "Swords, shields and treasures", cats: ["item"] }, { title: "Dungeons", sub: "Temples and caves", cats: ["dungeon"] }],
     heroes: ["oot-link-kid", "oot-link-adult", "oot-zelda", "oot-sheik", "oot-navi", "oot-saria", "oot-darunia", "oot-ruto", "oot-impa", "oot-nabooru", "oot-rauru", "oot-ganondorf"],
     rankKey: "oot_rankings_v1", rankTitle: "My Favourite Characters",
+    rankLists: [
+      { key: "chars", label: "Characters", title: "My Favourite Characters" },
+      { key: "items", label: "Items", title: "My Favourite Items", ids: ["kokirisword", "mastersword", "biggoronsword", "dekushield", "hylianshield", "mirrorshield", "slingshot", "fairybow", "boomerang", "hookshot", "longshot", "hammer", "bomb", "bombchu", "ocarina", "lens", "ironboots", "hoverboots", "gorontunic", "zoratunic", "goronbracelet", "gauntlets", "dinsfire", "emerald", "ruby", "sapphire", "forestmedallion", "firemedallion", "watermedallion", "spiritmedallion", "shadowmedallion", "lightmedallion"] },
+      { key: "bosses", label: "Bosses", title: "My Favourite Bosses", ids: ["gohma", "kingdodongo", "barinade", "phantomganon", "volvagia", "morpha", "bongobongo", "twinrova", "ganondorf", "ganon"] },
+      { key: "dungeons", label: "Dungeons", title: "My Favourite Dungeons", ids: ["deku", "dodongocavern", "jabujabu", "foresttemple", "firetemple", "watertemple", "shadowtemple", "spirittemple", "well", "icecavern", "ganonscastle"] }
+    ],
     search: "Search Link, Navi, Epona...", empty: "Try another name, like Link, Navi, Epona or Gohma.",
-    hint: "<b>Tap a picture</b> to draw it big, with a drawing grid, colour guide and its music from the Ocarina of Time remake.",
-    footer: "Fan-made drawing practice page. Pictures come from the Zelda Wiki (Ocarina of Time, Nintendo Switch 2). Music streams from a fan upload of the remake soundtrack on YouTube. The Legend of Zelda &copy; Nintendo.",
+    hint: "<b>Tap a picture</b> to draw it big, with a drawing grid, colour guide and its music from the Ocarina of Time remake. Enemies and Bosses together are all 84 statues in the Hall of Fallen Foes.",
+    footer: "Fan-made drawing practice page. Pictures come from the Zelda Wiki (Ocarina of Time, Nintendo Switch 2; a few the remake doesn't have yet are from Ocarina of Time 3D). Music streams from a fan upload of the remake soundtrack on YouTube. The Legend of Zelda &copy; Nintendo.",
     music: { char: "kokiri", boss: "boss", foe: "battle", item: "shop", dungeon: "dungeon" }, fallbackTrack: "battle", ytSearch: "Zelda Ocarina of Time Switch 2", namePh: "e.g. Kokiri Forest house"
   }
 };
+Object.keys(GAMES).forEach(function (k) { // full ids for the ranking lists
+  var g = GAMES[k];
+  g.rankLists.forEach(function (l) { l.ids = l.ids ? l.ids.map(function (id) { return k === "oot" ? "oot-" + id : id; }) : g.heroes.slice(); });
+});
 var GAME_KEY = "gds_game_v1";
 var G = GAMES.ffix, ROSTER = FF_ROSTER, CATS = FF_CATS;
 function gameOf(item) { return item.game || (/^oot-/.test(item.id) ? "oot" : "ffix"); }
@@ -1363,11 +1418,12 @@ function paintArt(box, item, big) {
   if (u) {
     var img = el("img"); img.alt = item.name; img.referrerPolicy = "no-referrer"; img.decoding = "async";
     if (!big) img.loading = "lazy";
-    var tried = false;
+    // if a picture fails: try the full-size original, then the card size, then a picture proxy
+    var chain = [item.orig, item.img, Art.proxied(item.orig || u)].filter(function (x, i, a) { return x && x !== u && a.indexOf(x) === i; });
     img.onload = function () { img.classList.add("on"); };
     img.onerror = function () {
-      var p = !tried && Art.proxied(u); tried = true;
-      if (p) { img.src = p; return; }
+      var nx = chain.shift();
+      if (nx) { img.src = nx; return; }
       box.textContent = ""; box.appendChild(crest(item, big));
     };
     img.src = u; box.appendChild(img);
@@ -1680,20 +1736,47 @@ document.addEventListener("keydown", function (e) {
 
 /* ---------- rankings: drag the heroes into order ---------- */
 var Rank = (function () {
-  var KEY, HEROES, data;
-  function fresh(name) { return { id: "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e4), name: name, order: HEROES.slice() }; }
-  function load() { // each game keeps its own lists
-    KEY = G.rankKey; HEROES = G.heroes.slice(); data = store.get(KEY, null);
-    if (!data || !data.people || !data.people.length) { data = { active: null, people: [fresh("My list")] }; }
-    data.people.forEach(function (p) { // keep lists valid if the line-up ever changes
-      p.order = (p.order || []).filter(function (id) { return HEROES.indexOf(id) !== -1; });
-      HEROES.forEach(function (id) { if (p.order.indexOf(id) === -1) p.order.push(id); });
+  var KEY, LIST, HEROES, data;
+  // Each person has one order per list. "chars" lives in p.order (as saved by earlier versions), the rest in p.orders.
+  function getOrder(p, l) { l = l || LIST; return l.key === "chars" ? p.order : p.orders[l.key]; }
+  function setOrder(p, o, l) { l = l || LIST; if (l.key === "chars") p.order = o; else p.orders[l.key] = o; }
+  function tidy(p) {
+    p.orders = p.orders || {};
+    G.rankLists.forEach(function (l) {
+      var o = (getOrder(p, l) || []).filter(function (id) { return l.ids.indexOf(id) !== -1; });
+      l.ids.forEach(function (id) { if (o.indexOf(id) === -1) o.push(id); });
+      setOrder(p, o, l);
     });
+  }
+  function fresh(name) { var p = { id: "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e4), name: name, order: [], orders: {} }; tidy(p); return p; }
+  function useList(key) {
+    LIST = G.rankLists.filter(function (l) { return l.key === key; })[0] || G.rankLists[0];
+    HEROES = LIST.ids; data.list = LIST.key;
+  }
+  function load() { // each game keeps its own lists
+    KEY = G.rankKey; data = store.get(KEY, null);
+    if (!data || !data.people || !data.people.length) { data = { active: null, people: [] }; LIST = G.rankLists[0]; data.people.push(fresh("My list")); }
+    data.people.forEach(tidy); // keeps lists valid if the line-up ever changes
     if (!data.active || !data.people.some(function (p) { return p.id === data.active; })) data.active = data.people[0].id;
+    useList(data.list);
   }
   load();
   function save() { store.set(KEY, data); }
   function me() { return data.people.filter(function (p) { return p.id === data.active; })[0]; }
+  function renderCats() {
+    var box = $("rankCats"); box.textContent = "";
+    box.hidden = G.rankLists.length < 2;
+    var icons = { chars: "sword", items: "gem", bosses: "crown", dungeons: "castle" };
+    G.rankLists.forEach(function (l) {
+      var b = el("button", "rcat"); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("data-list", l.key);
+      b.setAttribute("aria-selected", String(l.key === LIST.key));
+      b.appendChild(icon(icons[l.key] || "trophy")); b.appendChild(document.createTextNode(l.label));
+      b.addEventListener("click", function () { if (l.key === LIST.key) return; useList(l.key); save(); renderAll(); });
+      box.appendChild(b);
+    });
+    $("rankTitle").textContent = LIST.title;
+  }
+  function renderAll(popId) { renderCats(); renderPeople(); renderList(popId); }
   function hero(id) { return ROSTER.filter(function (r) { return r.id === id; })[0]; }
 
   function renderPeople() {
@@ -1701,7 +1784,7 @@ var Rank = (function () {
     data.people.forEach(function (p) {
       var b = el("button", "person", p.name); b.type = "button"; b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", String(p.id === data.active));
-      b.addEventListener("click", function () { data.active = p.id; save(); render(); });
+      b.addEventListener("click", function () { data.active = p.id; save(); renderAll(); });
       box.appendChild(b);
     });
     var f = el("form", "addperson");
@@ -1710,21 +1793,25 @@ var Rank = (function () {
     f.appendChild(inp); f.appendChild(add);
     f.addEventListener("submit", function (e) {
       e.preventDefault(); var n = inp.value.trim(); if (!n) { inp.focus(); return; }
-      var p = fresh(n); data.people.push(p); data.active = p.id; save(); render();
+      var p = fresh(n); data.people.push(p); data.active = p.id; save(); renderAll();
     });
     box.appendChild(f);
   }
   function renderList(popId) {
-    var ol = $("rankList"), p = me(); ol.textContent = "";
-    p.order.forEach(function (id, i) {
+    var ol = $("rankList"), p = me(), order = getOrder(p); ol.textContent = "";
+    ol.setAttribute("aria-label", LIST.title);
+    order.forEach(function (id, i) {
       var h = hero(id); if (!h) return;
       var li = el("li", "rank-row win"); li.setAttribute("data-id", id);
       li.setAttribute("aria-label", (i + 1) + ". " + h.name);
       var rk = el("span", "rk" + (i < 3 ? " r" + (i + 1) : ""), String(i + 1));
-      var th = el("span", "rthumb"); var im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.draggable = false; if (h.img) im.src = h.img; th.appendChild(im);
+      var th = el("span", "rthumb"); var im = el("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.draggable = false;
+      if (h.photo) { im.style.width = "100%"; im.style.height = "100%"; im.style.objectFit = "cover"; }
+      var src = Art.url(h) || h.img; if (src) { im.onerror = function () { if (h.orig && im.src !== h.orig) im.src = h.orig; }; im.src = src; }
+      th.appendChild(im);
       var nm = el("span", "rname"); nm.appendChild(el("b", null, h.name.split(" (")[0])); nm.appendChild(el("small", null, i === 0 ? "Number one favourite!" : h.role));
       var up = el("button", "rmove"); up.type = "button"; up.setAttribute("aria-label", "Move " + h.name + " up"); up.appendChild(icon("up")); up.disabled = i === 0;
-      var dn = el("button", "rmove"); dn.type = "button"; dn.setAttribute("aria-label", "Move " + h.name + " down"); dn.appendChild(icon("down")); dn.disabled = i === p.order.length - 1;
+      var dn = el("button", "rmove"); dn.type = "button"; dn.setAttribute("aria-label", "Move " + h.name + " down"); dn.appendChild(icon("down")); dn.disabled = i === order.length - 1;
       up.addEventListener("click", function () { move(id, -1); });
       dn.addEventListener("click", function () { move(id, 1); });
       var grip = el("span", "rgrip"); grip.appendChild(icon("grip"));
@@ -1734,12 +1821,12 @@ var Rank = (function () {
     });
   }
   function commit(order, movedId) {
-    var p = me(), wasTop = p.order[0];
-    p.order = order; save(); renderList(movedId);
+    var p = me(), wasTop = getOrder(p)[0];
+    setOrder(p, order); save(); renderList(movedId);
     if (order[0] !== wasTop && order[0] === movedId) { var h = hero(movedId); if (h && Music.S.auto) Music.play(h.music, h.name); }
   }
   function move(id, d) {
-    var o = me().order.slice(), i = o.indexOf(id), j = i + d;
+    var o = getOrder(me()).slice(), i = o.indexOf(id), j = i + d;
     if (j < 0 || j >= o.length) return;
     o.splice(i, 1); o.splice(j, 0, id); commit(o, id);
   }
@@ -1755,17 +1842,30 @@ var Rank = (function () {
   function onDown(e) {
     var li = e.target.closest(".rank-row"); if (!li || e.target.closest("button")) return;
     if (e.button !== undefined && e.button !== 0) return;
+    if (e.pointerType === "touch" && !e.target.closest(".rk,.rthumb,.rgrip")) return; // let the finger scroll the page
     var rows = Array.prototype.slice.call($("rankList").children);
     drag = { li: li, id: li.getAttribute("data-id"), startY: e.clientY, rows: rows, from: rows.indexOf(li), to: rows.indexOf(li), moved: false, pid: e.pointerId,
-      tops: rows.map(function (r) { var b = r.getBoundingClientRect(); return b.top + b.height / 2; }), h: li.getBoundingClientRect().height + 8 };
+      tops: rows.map(function (r) { var b = r.getBoundingClientRect(); return b.top + b.height / 2; }), h: li.getBoundingClientRect().height + 8,
+      sy: window.scrollY || 0, cy: e.clientY, raf: 0 };
     try { li.setPointerCapture(e.pointerId); } catch (x) {}
   }
   function onMove(e) {
     if (!drag || e.pointerId !== drag.pid) return;
-    var dy = e.clientY - drag.startY;
-    if (!drag.moved && Math.abs(dy) < 6) return;
-    if (!drag.moved) { drag.moved = true; drag.li.classList.add("dragging"); drag.rows.forEach(function (r) { if (r !== drag.li) r.classList.add("settle"); }); }
+    drag.cy = e.clientY;
+    if (!drag.moved && Math.abs(e.clientY - drag.startY) < 6) return;
+    if (!drag.moved) { drag.moved = true; drag.li.classList.add("dragging"); drag.rows.forEach(function (r) { if (r !== drag.li) r.classList.add("settle"); }); edgeScroll(); }
     e.preventDefault();
+    place();
+  }
+  function edgeScroll() { // keep scrolling while the finger sits near the top or bottom of the screen
+    if (!drag || !drag.moved) return;
+    var vh = window.innerHeight || 800, zone = 70, v = 0;
+    if (drag.cy < zone) v = -Math.ceil((zone - drag.cy) / 6); else if (drag.cy > vh - zone) v = Math.ceil((drag.cy - (vh - zone)) / 6);
+    if (v) { window.scrollBy(0, v); place(); }
+    drag.raf = (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(edgeScroll);
+  }
+  function place() {
+    var dy = drag.cy - drag.startY + ((window.scrollY || 0) - drag.sy);
     drag.li.style.transform = "translateY(" + dy + "px) scale(1.02)";
     var y = drag.tops[drag.from] + dy, to = 0;
     drag.tops.forEach(function (t, i) { if (i !== drag.from && y > t) to++; });
@@ -1781,9 +1881,10 @@ var Rank = (function () {
   function onUp(e) {
     if (!drag || (e.pointerId !== undefined && e.pointerId !== drag.pid)) return;
     var d = drag; drag = null;
+    (window.cancelAnimationFrame || clearTimeout)(d.raf);
     d.rows.forEach(function (r) { r.style.transform = ""; r.classList.remove("settle", "dragging"); });
     if (!d.moved || d.to === d.from) return;
-    var o = me().order.slice(); o.splice(d.from, 1); o.splice(d.to, 0, d.id);
+    var o = getOrder(me()).slice(); o.splice(d.from, 1); o.splice(d.to, 0, d.id);
     commit(o, d.id);
   }
   function bind() {
@@ -1795,7 +1896,8 @@ var Rank = (function () {
     $("rankShuffle").addEventListener("click", shuffle);
     $("rankReset").addEventListener("click", reset);
   }
-  return { load: load, render: function () { renderPeople(); renderList(); }, bind: bind, move: move, order: function () { return me().order.slice(); }, data: function () { return data; } };
+  return { load: load, render: function () { renderAll(); }, bind: bind, move: move, useList: function (k) { useList(k); renderAll(); }, list: function () { return LIST.key; },
+    order: function () { return getOrder(me()).slice(); }, data: function () { return data; } };
 })();
 
 /* ---------- switching game ---------- */
@@ -1824,7 +1926,7 @@ function switchGame(id, opts) {
   $("gameName").textContent = G.name;
   $("q").placeholder = G.search; $("q").value = ""; query = ""; $("qClear").hidden = true;
   $("hintText").innerHTML = G.hint; $("emptyText").textContent = G.empty; $("footText").innerHTML = G.footer;
-  $("rankTitle").textContent = G.rankTitle; $("aName").placeholder = G.namePh;
+  $("aName").placeholder = G.namePh;
   var sel = $("aCat"); sel.textContent = "";
   G.tabs.forEach(function (t) { var o = el("option", null, t[2]); o.value = t[0]; sel.appendChild(o); });
   filter = "all"; buildTabs();
