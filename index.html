@@ -326,6 +326,10 @@ body.g-oot .tab[aria-pressed="true"]{background:linear-gradient(180deg,var(--gol
 .rank-row{touch-action:pan-y}
 .rank-row .rk,.rank-row .rthumb,.rank-row .rgrip{touch-action:none}
 .rank-row.dragging .rthumb img{transform:scale(1.06)}
+/* thumbnails show the whole picture (tall swords were being cropped) */
+.rthumb{width:64px;height:64px;padding:3px}
+.rthumb img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+@media (max-width:560px){.rthumb{width:52px;height:52px;padding:2px}}
 </style>
 </head>
 <body>
@@ -536,7 +540,7 @@ body.g-oot .tab[aria-pressed="true"]{background:linear-gradient(180deg,var(--gol
 <script>
 (function () {
 "use strict";
-var VERSION = "3.2.1";
+var VERSION = "3.2.2";
 
 /* ---------- helpers ---------- */
 function $(id) { return document.getElementById(id); }
@@ -1041,7 +1045,7 @@ var OOT_ROSTER_SRC = [
   ["ganondorf", "boss", "5/5e", "Ganondorf_Render", 2, "Ganondorf", "Great King of Evil", "ganondorf", 3, ["#342d2b", "#534d4b", "#150e0c", "#726e6e"], "Draw a giant man with red hair, a jewel on his forehead, dark armour and a long cape. Make him look mean!"],
   ["ganon", "boss", "f/f2", "The_Final_Battle_Ganon", 1, "Ganon", "The Demon King, final boss", "ganon", 3, ["#2b2b2e", "#7a1f1f", "#6d6a60", "#b9a070"], "Draw a giant boar monster with tusks, horns and wild hair, holding two huge swords!"],
   ["kokirisword", "item", "2/2f", "Kokiri_Sword_Render", 0, "Kokiri Sword", "Young Link's first sword", "kokiri", 1, ["#6d5035", "#b5b2aa", "#97938a", "#d4d2cc"], "Draw a short straight blade, a little crossguard and a blue handle."],
-  ["mastersword", "item", "4/46", "Master_Sword_Render", 1, "Master Sword", "The legendary blade of evil's bane", "tot", 2, ["#737b88", "#e8f3fd", "#9099a8", "#2a2e6e"], "Draw a long straight blade, a purple guard shaped like wings, and the Triforce mark on the blade."],
+  ["mastersword", "item", "d/d7", "Master_Sword_Icon", 1, "Master Sword", "The legendary blade of evil's bane", "tot", 2, ["#737b88", "#e8f3fd", "#9099a8", "#2a2e6e"], "Draw a long straight blade, a purple guard shaped like wings, and the Triforce mark on the blade."],
   ["biggoronsword", "item", "2/21", "Biggoron_Sword_Icon", 1, "Biggoron's Sword", "The giant two-handed sword", "goron", 2, ["#e5e6e6", "#b5b4b0", "#7a7669", "#97948b"], "Draw a really long straight blade with a small crossguard and a long handle."],
   ["dekushield", "item", "0/0c", "Deku_Shield_Render", 1, "Deku Shield", "Wooden shield", "shop", 1, ["#6d532f", "#2b1808", "#cfb48d", "#b2946a"], "Easy! Draw a round wooden shield with a red spiral in the middle."],
   ["hylianshield", "item", "7/72", "Hylian_Shield_Render", 0, "Hylian Shield", "Big metal shield", "shop", 2, ["#2a2d71", "#3b2f24", "#a72710", "#4b4f90"], "Draw a tall blue shield with a red bird and the gold Triforce on top."],
@@ -1050,19 +1054,20 @@ var OOT_ROSTER_SRC = [
   ["fairybow", "item", "e/e7", "Fairy_Bow_Render", 0, "Fairy Bow", "Shoots arrows", "forest", 2, ["#6e2f0d", "#2d2f71", "#cc904b", "#c8b393"], "Draw a curved bow with the string pulled back."],
   ["boomerang", "item", "4/4b", "Boomerang_Render", 1, "Boomerang", "Comes back when you throw it", "jabu", 1, ["#8c5434", "#6d310f", "#2d0d04", "#cdae51"], "Draw a V shape with a blue gem in the middle."],
   ["hookshot", "item", "5/52", "Hookshot_Render", 0, "Hookshot", "Grabs onto things and pulls you over", "graveyard", 2, ["#b6b1aa", "#989088", "#777168", "#544637"], "Draw a chunky handle with a pointy hook on the front and a chain."],
-  ["longshot", "item", "6/6f", "Longshot_Model", 0, "Longshot", "A Hookshot that reaches twice as far", "water", 2, ["#b7aa92", "#8a7459", "#d4d0c5", "#52494d"], "Like the Hookshot but with a longer chain. Add red bits."],
+  ["longshot", "item", "7/7b", "Longshot_Icon", 0, "Longshot", "A Hookshot that reaches twice as far", "water", 2, ["#b6b1aa", "#7a2f6b", "#c45aa0", "#544637"], "Like the Hookshot but with a longer chain. Add red bits."],
   ["hammer", "item", "6/62", "Megaton_Hammer_Icon", 2, "Megaton Hammer", "Smashes rusty switches", "fire", 2, ["#8a8a86", "#5b5550", "#c9c4b8", "#3a3430"], "Draw a long handle with a big heavy hammer head on top."],
   ["bomb", "item", "d/d9", "Bomb_Render", 1, "Bomb", "Blows up cracked walls", "goron", 1, ["#0e0b12", "#292854", "#504d6f", "#d2b24f"], "Easy! A round dark blue ball with a fuse on top. Don't forget the spark!"],
   ["bombchu", "item", "1/12", "Bombchu_Render", 1, "Bombchu", "Bomb that runs like a mouse", "bombchu", 1, ["#2d2972", "#161032", "#4e4a93", "#b29410"], "Draw a mouse-shaped bomb with little wheels and a fuse tail."],
   ["dekustick", "item", "e/e1", "Deku_Stick_Render", 1, "Deku Stick", "Can be lit on fire", "kokiri", 1, ["#b79368", "#96714a", "#512d12", "#724e2d"], "Super easy! A long brown stick. Add fire on the end!"],
-  ["dekunut", "item", "7/71", "Deku_Nut_Model", 1, "Deku Nut", "Stuns enemies with a flash", "kokiri", 1, ["#2f1307", "#71290c", "#964e25", "#a69528"], "Draw a round brown nut with a flash of light."],
+  ["dekunut", "item", "f/f8", "Deku_Nut_Icon", 0, "Deku Nut", "Stuns enemies with a flash", "kokiri", 1, ["#2f1307", "#71290c", "#964e25", "#a69528"], "Draw a round brown nut with a flash of light."],
   ["ocarina", "item", "7/7a", "Ocarina_of_Time_Render", 2, "Ocarina of Time", "The magic ocarina", "tot", 2, ["#192e4b", "#516b93", "#6993ca", "#040507"], "Draw a round blue egg shape with a mouthpiece, holes on top and the Triforce mark."],
   ["lens", "item", "b/b0", "Lenses_of_Truth_Icon", 0, "Lens of Truth", "Sees invisible things", "well", 2, ["#5b2d91", "#c9a24a", "#2a1f3d", "#8e7dc0"], "Draw a round magnifying glass with a red eye design on the frame."],
   ["ironboots", "item", "c/c5", "Iron_Boots_Model", 0, "Iron Boots", "Heavy boots for walking underwater", "ice", 1, ["#728caf", "#91aecb", "#485570", "#b7d3ea"], "Draw two heavy metal boots with rivets."],
   ["hoverboots", "item", "7/72", "Hover_Boots_Icon", 0, "Hover Boots", "Walk on air for a moment", "shadow", 1, ["#7a5232", "#d8b740", "#f2ede4", "#6b4fa0"], "Draw boots with little wings on the sides."],
+  ["kokiritunic", "item", "7/76", "Kokiri_Tunic_Icon", 0, "Kokiri Tunic", "Link's famous green tunic", "kokiri", 1, ["#5f8a3a", "#475433", "#8a6a3c", "#c8b48a"], "Draw Link's tunic and colour it green, with a brown belt."],
   ["gorontunic", "item", "b/b7", "Goron_Tunic_Icon", 0, "Goron Tunic", "Protects from heat", "goron", 1, ["#b22a2a", "#3a2d2b", "#c8a76e", "#8a6a3c"], "Draw Link's tunic but colour it red."],
   ["zoratunic", "item", "0/08", "Zora_Tunic_Icon", 0, "Zora Tunic", "Breathe underwater", "zora", 1, ["#3e6fb0", "#23395f", "#9b2f5f", "#b08a5a"], "Draw Link's tunic but colour it blue."],
-  ["goronbracelet", "item", "2/2e", "Goron_Bracelet_Model", 0, "Goron's Bracelet", "Lift bomb flowers", "goron", 1, ["#71564e", "#483318", "#6e0d2c"], "Draw a chunky band with the Goron symbol on it."],
+  ["goronbracelet", "item", "3/34", "Goron_Bracelet_Icon", 0, "Goron's Bracelet", "Lift bomb flowers", "goron", 1, ["#d6b04a", "#b3202f", "#8a6a2a"], "Draw a chunky band with the Goron symbol on it."],
   ["gauntlets", "item", "3/3e", "Golden_Gauntlets_Icon", 0, "Golden Gauntlets", "Super strength", "ganoncastle", 2, ["#d6b04a", "#6b4428", "#b9bcc2", "#b3202f"], "Draw two golden gloves with big cuffs."],
   ["emerald", "item", "c/c8", "Kokiri_Emerald_Render", 1, "Kokiri's Emerald", "Spiritual Stone of the Forest", "kokiri", 2, ["#916a34", "#92ad14", "#fdfef9", "#d2aa55"], "Draw a green gem held in a gold frame with a curvy pattern."],
   ["ruby", "item", "7/76", "Goron_Ruby_Render", 1, "Goron's Ruby", "Spiritual Stone of Fire", "goron", 2, ["#93682f", "#8d030f", "#523211", "#ca934d"], "Draw a red gem held in a gold frame."],
@@ -1074,17 +1079,17 @@ var OOT_ROSTER_SRC = [
   ["shadowmedallion", "item", "e/e2", "OoT3D_Shadow_Medallion_Model", 1, "Shadow Medallion", "Given by the Sage of Shadow", "shadow", 1, ["#5516a5", "#8912cc", "#320551", "#d26b88"], "Draw a purple round medallion with an eye-like pattern."],
   ["lightmedallion", "item", "b/bd", "OoT3D_Light_Medallion_Model", 1, "Light Medallion", "Given by the Sage of Light", "sages", 1, ["#cab100", "#f8e30c", "#8e7300", "#513600"], "Draw a golden round medallion with a shining pattern."],
   ["heart", "item", "7/78", "Heart_Container_Render", 1, "Heart Container", "Adds a whole new heart", "fairy", 1, ["#f54d51", "#53a78f", "#2b6c57", "#fefcfc"], "Easy! Draw a big red heart with a shiny white shine."],
-  ["pieceofheart", "item", "4/45", "Piece_of_Heart_Model", 0, "Piece of Heart", "Collect four for a new heart", "minigame", 1, ["#2a2816", "#8c7651", "#6ccdb7", "#4c4a35"], "Draw one quarter of a heart."],
-  ["rupee", "item", "b/bc", "Green_Rupee_Model", 0, "Green Rupee", "Worth 1 rupee", "market", 1, ["#1ccf1a", "#32902c", "#bcd3c8", "#72c88c"], "Easy! A long six-sided gem. Colour it green with a shine."],
+  ["pieceofheart", "item", "7/7b", "Piece_of_Heart_Icon", 0, "Piece of Heart", "Collect four for a new heart", "minigame", 1, ["#f54d51", "#53a78f", "#fefcfc"], "Draw one quarter of a heart."],
+  ["rupee", "item", "2/22", "Green_Rupee_Icon", 0, "Green Rupee", "Worth 1 rupee", "market", 1, ["#1ccf1a", "#32902c", "#bcd3c8", "#72c88c"], "Easy! A long six-sided gem. Colour it green with a shine."],
   ["triforce", "item", "9/91", "OoT3D_Triforce_Model", 1, "Triforce", "The golden power of the goddesses", "sages", 1, ["#d3d22d", "#aaa81b", "#847e02", "#342900"], "Draw three golden triangles stacked to make one big triangle."],
   ["dinsfire", "item", "1/1e", "Din%27s_Fire_Icon", 0, "Din's Fire", "Fire magic from a Great Fairy", "fairy", 2, ["#e8613a", "#fcce73", "#538c02", "#7a5a2a"], "Draw a glowing red-orange orb wrapped in twisty vines and leaves. Add flames swirling round it!"],
   ["nayruslove", "item", "d/d7", "Nayru%27s_Love_Icon", 0, "Nayru's Love", "Blue magic shield from a Great Fairy", "fairy", 2, ["#4a8ecd", "#e8f1f5", "#518d0c", "#7a5a2a"], "Draw a glowing blue orb wrapped in twisty vines and leaves. It makes a crystal shield around Link!"],
   ["faroreswind", "item", "e/e1", "Farore%27s_Wind_Icon", 0, "Farore's Wind", "Green warp magic from a Great Fairy", "fairy", 2, ["#55ad47", "#ecf6eb", "#518e05", "#7a5a2a"], "Draw a glowing green orb wrapped in twisty vines and leaves. It warps Link back to a safe spot!"],
-  ["bottle", "item", "e/e7", "Empty_Bottle_Model", 0, "Bottle", "Holds potions, fairies and bugs", "potion", 1, ["#d3d1ca", "#6f704f", "#8e908e", "#b1b3ac"], "Draw a glass bottle with a cork. Put something fun inside!"],
+  ["bottle", "item", "0/04", "Empty_Bottle_Icon", 0, "Bottle", "Holds potions, fairies and bugs", "potion", 1, ["#d3d1ca", "#b8a07a", "#6f704f"], "Draw a glass bottle with a cork. Put something fun inside!"],
   ["fairy", "item", "8/88", "Fairy_Model", 0, "Fairy", "Heals Link when he runs out of hearts", "fairy", 1, ["#fcebfa", "#766969", "#70b5cd", "#50374d"], "Draw a little glowing light with wings."],
-  ["smallkey", "item", "b/b8", "Small_Key_Model", 0, "Small Key", "Opens one locked door", "dungeon", 1, ["#33272c", "#534947", "#a99790", "#8a7671"], "Easy! A key with a round top and teeth at the bottom."],
+  ["smallkey", "item", "3/31", "Small_Key_Icon", 0, "Small Key", "Opens one locked door", "dungeon", 1, ["#a9a49c", "#7a756e", "#d8d4cc"], "Easy! A key with a round top and teeth at the bottom."],
   ["bosskey", "item", "3/32", "Boss_Key_Icon", 0, "Boss Key", "Opens the boss door", "dungeon", 2, ["#d0b052", "#895814", "#b38b32", "#e8d68b"], "Draw a big golden key with a fancy curly top and a red jewel."],
-  ["compass", "item", "a/a5", "Compass_Model", 0, "Compass", "Shows where the treasure is", "dungeon", 1, ["#ae9073", "#6a5671", "#908ab2", "#503c4a"], "Draw a round compass with a needle pointing north."],
+  ["compass", "item", "0/07", "Compass_Icon", 0, "Compass", "Shows where the treasure is", "dungeon", 1, ["#3e5fb0", "#c9cdd4", "#d8402f", "#23395f"], "Draw a round compass with a needle pointing north."],
   ["chest", "item", "c/cf", "Treasure_Chest_Model", 0, "Treasure Chest", "Da-na-na-naaa!", "minigame", 2, ["#2a190c", "#af7135", "#6d330f", "#6a5646"], "Draw a box with a curved lid, metal corners and a lock."],
   ["bosskeychest", "item", "5/5f", "OoT3D_Boss_Key_Chest_Model", 0, "Boss Key Chest", "Big blue and gold treasure chest", "minigame", 2, ["#2b4fa8", "#d6b04a", "#7a2a6b", "#f2e7c8"], "Draw a big box with a rounded lid. Colour it blue with gold swirls and a jewel."],
   ["token", "item", "6/69", "Token_Model", 1, "Gold Skulltula Token", "Proof you beat a Gold Skulltula", "kakariko", 1, ["#35270d", "#ae9547", "#6b5218", "#cab667"], "Draw a gold token with a skull shape on it."],
@@ -1139,7 +1144,7 @@ var GAMES = {
     rankKey: "oot_rankings_v1", rankTitle: "My Favourite Characters",
     rankLists: [
       { key: "chars", label: "Characters", title: "My Favourite Characters" },
-      { key: "items", label: "Items", title: "My Favourite Items", ids: ["kokirisword", "mastersword", "biggoronsword", "dekushield", "hylianshield", "mirrorshield", "slingshot", "fairybow", "boomerang", "hookshot", "longshot", "hammer", "bomb", "bombchu", "ocarina", "lens", "ironboots", "hoverboots", "gorontunic", "zoratunic", "goronbracelet", "gauntlets", "dinsfire", "faroreswind", "nayruslove"] },
+      { key: "items", label: "Items", title: "My Favourite Items", ids: ["kokirisword", "mastersword", "biggoronsword", "dekushield", "hylianshield", "mirrorshield", "slingshot", "fairybow", "boomerang", "hookshot", "longshot", "hammer", "bomb", "bombchu", "ocarina", "lens", "ironboots", "hoverboots", "kokiritunic", "gorontunic", "zoratunic", "goronbracelet", "gauntlets", "dinsfire", "faroreswind", "nayruslove"] },
       { key: "bosses", label: "Bosses", title: "My Favourite Bosses", ids: ["gohma", "kingdodongo", "barinade", "phantomganon", "volvagia", "morpha", "bongobongo", "twinrova", "ganondorf", "ganon"] },
       { key: "dungeons", label: "Dungeons", title: "My Favourite Dungeons", ids: ["deku", "dodongocavern", "jabujabu", "foresttemple", "firetemple", "watertemple", "shadowtemple", "spirittemple", "well", "icecavern", "ganonscastle"] }
     ],
