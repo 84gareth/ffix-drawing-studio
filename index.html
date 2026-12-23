@@ -536,7 +536,7 @@ body.g-oot .tab[aria-pressed="true"]{background:linear-gradient(180deg,var(--gol
 <script>
 (function () {
 "use strict";
-var VERSION = "3.2.0";
+var VERSION = "3.2.1";
 
 /* ---------- helpers ---------- */
 function $(id) { return document.getElementById(id); }
@@ -1077,7 +1077,9 @@ var OOT_ROSTER_SRC = [
   ["pieceofheart", "item", "4/45", "Piece_of_Heart_Model", 0, "Piece of Heart", "Collect four for a new heart", "minigame", 1, ["#2a2816", "#8c7651", "#6ccdb7", "#4c4a35"], "Draw one quarter of a heart."],
   ["rupee", "item", "b/bc", "Green_Rupee_Model", 0, "Green Rupee", "Worth 1 rupee", "market", 1, ["#1ccf1a", "#32902c", "#bcd3c8", "#72c88c"], "Easy! A long six-sided gem. Colour it green with a shine."],
   ["triforce", "item", "9/91", "OoT3D_Triforce_Model", 1, "Triforce", "The golden power of the goddesses", "sages", 1, ["#d3d22d", "#aaa81b", "#847e02", "#342900"], "Draw three golden triangles stacked to make one big triangle."],
-  ["dinsfire", "item", "9/99", "Din%27s_Fire_Model", 0, "Din's Fire", "Fire magic from a Great Fairy", "fairy", 2, ["#c99050", "#b44f32", "#e6d78f", "#794916"], "Draw a red jewel with fire swirling around it."],
+  ["dinsfire", "item", "1/1e", "Din%27s_Fire_Icon", 0, "Din's Fire", "Fire magic from a Great Fairy", "fairy", 2, ["#e8613a", "#fcce73", "#538c02", "#7a5a2a"], "Draw a glowing red-orange orb wrapped in twisty vines and leaves. Add flames swirling round it!"],
+  ["nayruslove", "item", "d/d7", "Nayru%27s_Love_Icon", 0, "Nayru's Love", "Blue magic shield from a Great Fairy", "fairy", 2, ["#4a8ecd", "#e8f1f5", "#518d0c", "#7a5a2a"], "Draw a glowing blue orb wrapped in twisty vines and leaves. It makes a crystal shield around Link!"],
+  ["faroreswind", "item", "e/e1", "Farore%27s_Wind_Icon", 0, "Farore's Wind", "Green warp magic from a Great Fairy", "fairy", 2, ["#55ad47", "#ecf6eb", "#518e05", "#7a5a2a"], "Draw a glowing green orb wrapped in twisty vines and leaves. It warps Link back to a safe spot!"],
   ["bottle", "item", "e/e7", "Empty_Bottle_Model", 0, "Bottle", "Holds potions, fairies and bugs", "potion", 1, ["#d3d1ca", "#6f704f", "#8e908e", "#b1b3ac"], "Draw a glass bottle with a cork. Put something fun inside!"],
   ["fairy", "item", "8/88", "Fairy_Model", 0, "Fairy", "Heals Link when he runs out of hearts", "fairy", 1, ["#fcebfa", "#766969", "#70b5cd", "#50374d"], "Draw a little glowing light with wings."],
   ["smallkey", "item", "b/b8", "Small_Key_Model", 0, "Small Key", "Opens one locked door", "dungeon", 1, ["#33272c", "#534947", "#a99790", "#8a7671"], "Easy! A key with a round top and teeth at the bottom."],
@@ -1137,7 +1139,7 @@ var GAMES = {
     rankKey: "oot_rankings_v1", rankTitle: "My Favourite Characters",
     rankLists: [
       { key: "chars", label: "Characters", title: "My Favourite Characters" },
-      { key: "items", label: "Items", title: "My Favourite Items", ids: ["kokirisword", "mastersword", "biggoronsword", "dekushield", "hylianshield", "mirrorshield", "slingshot", "fairybow", "boomerang", "hookshot", "longshot", "hammer", "bomb", "bombchu", "ocarina", "lens", "ironboots", "hoverboots", "gorontunic", "zoratunic", "goronbracelet", "gauntlets", "dinsfire", "emerald", "ruby", "sapphire", "forestmedallion", "firemedallion", "watermedallion", "spiritmedallion", "shadowmedallion", "lightmedallion"] },
+      { key: "items", label: "Items", title: "My Favourite Items", ids: ["kokirisword", "mastersword", "biggoronsword", "dekushield", "hylianshield", "mirrorshield", "slingshot", "fairybow", "boomerang", "hookshot", "longshot", "hammer", "bomb", "bombchu", "ocarina", "lens", "ironboots", "hoverboots", "gorontunic", "zoratunic", "goronbracelet", "gauntlets", "dinsfire", "faroreswind", "nayruslove"] },
       { key: "bosses", label: "Bosses", title: "My Favourite Bosses", ids: ["gohma", "kingdodongo", "barinade", "phantomganon", "volvagia", "morpha", "bongobongo", "twinrova", "ganondorf", "ganon"] },
       { key: "dungeons", label: "Dungeons", title: "My Favourite Dungeons", ids: ["deku", "dodongocavern", "jabujabu", "foresttemple", "firetemple", "watertemple", "shadowtemple", "spirittemple", "well", "icecavern", "ganonscastle"] }
     ],
